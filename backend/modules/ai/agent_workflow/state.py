@@ -17,6 +17,8 @@ class AgentState(TypedDict):
     conversation_summary: str | None
     # What the Intent Router matched the message to, such as "off_topic" or "shop_policy". None when nothing matched well enough.
     intent: str | None
+    # Which graph workflow the matched intent targets: "refuse", "answer_policy" or "shopping_agent".
+    route: str | None
     # A step already wrote the reply, so there is no model call: a refusal, or an FAQ answer.
     is_answered: bool
     # What the Agent Playbooks gave for the model to follow, such as the returns FAQ or the compare Skill.

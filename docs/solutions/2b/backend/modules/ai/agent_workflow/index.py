@@ -102,6 +102,7 @@ async def run_turn(user_id: str, session_id: str, message: str, send: Send) -> N
             "messages": [*history, HumanMessage(message)],
             "conversation_summary": conversation["summary"],
             "intent": None,
+            "route": None,
             "is_answered": False,
             "playbook": None,
             "long_term_memories": [],
