@@ -18,12 +18,11 @@ from backend.modules.ai.agent_workflow.tools.middleware import process_tool_call
 
 
 def edge_after_intent(state: AgentState) -> str:
-    """After `match_intent`: where the turn goes once the intent is known. An off-topic message was already answered with a refusal, and the
-    turn ends. An intent the router did not match, or does not have a route for, goes to the model."""
+    """After `match_intent`: follow the workflow targeted by the matched intent."""
 
-    if state["is_answered"]:
+    if state["route"] == "refuse":
         return END
-    if state["intent"] == "shop_policy":
+    if state["route"] == "answer_policy":
         return "answer_policy"
     return "recall_memories"
 
@@ -41,13 +40,13 @@ def edge_after_policy(state: AgentState) -> str:
 
 def build_graph():
     """
-    START → match_intent ──→ (an off-topic message was refused) ───────────────────────→ END
-                │
-                ├──→ answer_policy ──→ (an FAQ answered) ───────────────────────────────→ END
-                │          └──→ (no FAQ) ──┐
-                └──────────────────────────┴→ recall_memories → look_up_playbook → agent ──→ END
-                                                                                    ↑  │ (the model asked for tools)
-                                                                                    └─ tools ←┘
+        START → match_intent ── refuse ───────────────────────────────────────────────────→ END
+                    │
+                    ├── answer_policy ──→ answer_policy ──→ (an FAQ answered) ─────────────→ END
+                    │                              └──→ (no FAQ) ──┐
+                    └── shopping_agent/default ───────────────────┴→ recall_memories → look_up_playbook → agent ──→ END
+                                                                                                           ↑  │ (the model asked for tools)
+                                                                                                           └─ tools ←┘
     """
 
     return (

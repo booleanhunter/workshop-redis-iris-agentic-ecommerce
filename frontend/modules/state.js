@@ -18,6 +18,7 @@ export const state = {
     cart: { lines: [], item_count: 0, total: 0 },
     orders: [],
     returning: null,
+    compareProducts: [],
     sessionId: null,
     canvas: null,
     chatBusy: false,

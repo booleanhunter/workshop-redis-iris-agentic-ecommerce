@@ -1,6 +1,6 @@
 """
 Publishes the shop's Skills to Agent Playbooks, from backend/modules/ai/agent_playbooks/skills/.
-These are the procedures: how to compare products, how to handle a return.
+These are the procedures: how to compare products by category, and how to handle a return.
 
 Safe to run again: the Skills are compared with what the Playbook already has, so only what you changed is published again.
 

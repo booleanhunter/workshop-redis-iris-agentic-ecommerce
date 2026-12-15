@@ -2,6 +2,7 @@ import asyncio
 import json
 import logging
 from collections.abc import AsyncIterator
+from typing import Literal
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
@@ -18,6 +19,7 @@ logger = logging.getLogger(__name__)
 class ChatRequest(BaseModel):
     session_id: str
     message: str
+    intent: Literal["compare_products"] | None = None
 
 
 def server_event(name: str, data: dict) -> str:
@@ -26,14 +28,14 @@ def server_event(name: str, data: dict) -> str:
     return f"event: {name}\ndata: {json.dumps(data, default=str)}\n\n"
 
 
-async def event_stream(user_id: str, session_id: str, message: str) -> AsyncIterator[str]:
+async def event_stream(user_id: str, session_id: str, message: str, intent: str | None = None) -> AsyncIterator[str]:
     """Run the turn in the background, and give each event it sends as it comes."""
 
     queue: asyncio.Queue[dict | None] = asyncio.Queue()
 
     async def run() -> None:
         try:
-            await run_turn(user_id, session_id, message, send=queue.put_nowait)
+            await run_turn(user_id, session_id, message, send=queue.put_nowait, intent=intent)
         except Exception:
             logger.exception("The assistant could not answer")
             queue.put_nowait({"event": "error", "data": {"message": "The assistant could not answer. Try again."}})
@@ -52,7 +54,7 @@ async def chat(request: ChatRequest, user_id: str) -> StreamingResponse:
     in Agent Memory. The events are step (the assistant reading the session, calling the model or a tool, first running and then
     done), attachment (what a tool found or did, for the page to show), token (a piece of the answer), done, and error."""
 
-    return StreamingResponse(event_stream(user_id, request.session_id, request.message), media_type="text/event-stream")
+    return StreamingResponse(event_stream(user_id, request.session_id, request.message, request.intent), media_type="text/event-stream")
 
 
 @router.get("/memory")

@@ -12,7 +12,7 @@ Every event is a dict with an "event" and its "data":
 import time
 from collections.abc import AsyncIterator, Callable
 
-from langchain_core.messages import AIMessageChunk
+from langchain_core.messages import AIMessage, AIMessageChunk
 
 # What a step calls to tell the page something
 Send = Callable[[dict], None]
@@ -77,9 +77,12 @@ async def read_run(stream: AsyncIterator[dict], send: Send) -> dict:
         if kind == "values":
             final_state = data
         elif kind == "messages":
-            # Only the agent's own reply is shown as it is written
+            # Model replies arrive as chunks from `agent`. Fixed replies arrive as complete messages from the node that answered.
             chunk, metadata = data
-            if metadata.get("langgraph_node") == "agent" and isinstance(chunk, AIMessageChunk) and chunk.text:
+            node = metadata.get("langgraph_node")
+            is_model_chunk = node == "agent" and isinstance(chunk, AIMessageChunk)
+            is_fixed_reply = node in {"match_intent", "answer_policy"} and isinstance(chunk, AIMessage)
+            if (is_model_chunk or is_fixed_reply) and chunk.text:
                 send({"event": "token", "data": {"text": chunk.text}})
         elif kind == "tasks":
             # Every node of the graph starts a task and finishes it, the node name tells which. The "tools" node is

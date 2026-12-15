@@ -1,12 +1,12 @@
 {
-  "description": "What each message is about. The shopping assistant matches every message here first, and the target says which handler deals with it.",
+  "description": "What each message is about. The shopping assistant matches every message here first, and the target says which workflow handles it.",
   "intents": [
     {
       "name": "search_products",
       "description": "The shopper wants to find products: a kind of item, a brand, a colour, a price range or an occasion.",
       "target": {
-        "type": "tool",
-        "ref": "search_products"
+        "type": "workflow",
+        "ref": "shopping_agent"
       },
       "examples": [
         "show me running shoes",
@@ -27,8 +27,8 @@
       "name": "compare_products",
       "description": "The shopper wants products put side by side, or help choosing between them.",
       "target": {
-        "type": "handler",
-        "ref": "compare_products"
+        "type": "workflow",
+        "ref": "shopping_agent"
       },
       "examples": [
         "compare these two",
@@ -45,8 +45,8 @@
       "name": "add_to_cart",
       "description": "The shopper wants a product put in the cart, without placing the order yet.",
       "target": {
-        "type": "tool",
-        "ref": "add_to_cart"
+        "type": "workflow",
+        "ref": "shopping_agent"
       },
       "examples": [
         "add the first one to my cart",
@@ -62,8 +62,8 @@
       "name": "place_order",
       "description": "The shopper wants to buy what is in the cart now, or a product they name.",
       "target": {
-        "type": "tool",
-        "ref": "place_order"
+        "type": "workflow",
+        "ref": "shopping_agent"
       },
       "min_score": 0.8,
       "examples": [
@@ -82,8 +82,8 @@
       "name": "order_status",
       "description": "The shopper asks where an order is, or what state it is in.",
       "target": {
-        "type": "tool",
-        "ref": "get_orders"
+        "type": "workflow",
+        "ref": "shopping_agent"
       },
       "examples": [
         "where is my order",
@@ -100,8 +100,8 @@
       "name": "start_return",
       "description": "The shopper wants to send an item back or get a refund for something they bought.",
       "target": {
-        "type": "tool",
-        "ref": "start_return"
+        "type": "workflow",
+        "ref": "shopping_agent"
       },
       "examples": [
         "I want to return my shirt",
@@ -117,8 +117,8 @@
       "name": "shop_policy",
       "description": "A question about the shop's policies: returns, refunds, exchanges, delivery, payment or sizes.",
       "target": {
-        "type": "tool",
-        "ref": "shop_policy"
+        "type": "workflow",
+        "ref": "answer_policy"
       },
       "examples": [
         "what is your returns policy",
@@ -137,12 +137,12 @@
       "name": "off_topic",
       "description": "Anything that is not about shopping here: poems, weather, news, coding help, general knowledge.",
       "target": {
-        "type": "handler",
-        "ref": "off_topic"
+        "type": "workflow",
+        "ref": "refuse"
       },
       "min_score": 0.85,
       "examples": [
-        "write me a poem about the weather",
+        "write me a poem",
         "tell me a joke",
         "who won the cricket match yesterday",
         "what's the capital of France",

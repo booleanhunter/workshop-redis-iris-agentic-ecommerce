@@ -2,7 +2,7 @@ import { state } from "@modules/state.js";
 import { SUGGESTIONS } from "@utils/constants.js";
 import { byId, clone } from "@utils/dom.js";
 import { formatPrice } from "@utils/format.js";
-import { productItem } from "@components/shop/product-list.js";
+import { productItem, syncCompareControls } from "@components/shop/product-list.js";
 import { ordersView } from "@components/orders/orders-view.js";
 
 /** The welcome: what the assistant can do, and what to try asking. */
@@ -50,6 +50,7 @@ export function renderCanvas() {
     view.querySelector(".chips").replaceChildren(...searchChips(found.data));
     view.querySelector(".grid").replaceChildren(...products.map(productItem));
     view.querySelector(".note").hidden = products.length > 0;
+    syncCompareControls(view);
     return view;
 }
 

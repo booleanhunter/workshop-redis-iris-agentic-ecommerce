@@ -217,6 +217,13 @@ Right-click an exercise file and choose **Open With → Notebook**. When it asks
 |---|---|
 | 5. Use Context Gateway to make the data in Redis available as tools to your agent | Initialize the Context Gateway and view the tools it generates, then approve only the product catalog tools and give them to the agent |
 
+#### Part 3: Route requests and use approved content
+
+| Exercise | What to do |
+|---|---|
+| 6. Route requests with the Intent Router | Match what the shopper wants before calling the model, and refuse off-topic requests without a model call |
+| 7. Use Agent Playbooks | Answer policy questions from approved FAQs, and load approved Skills for comparisons and returns |
+
 ### Exercises
 
 Where to write: look for `# TODO` in the files.
@@ -360,6 +367,90 @@ Full solution:
 
 - `./solve 5`
 - With Docker: `docker compose run --rm app ./solve 5`
+
+---
+
+#### Exercise 6: Route requests with the Intent Router
+
+Work out what the shopper wants before any model call. The graph can then take a cheaper, deterministic path for an off-topic request
+or a policy question, and let the assistant handle the remaining shopping intents.
+
+First, publish the shop's intent definitions. This is safe to run again:
+
+```bash
+uv run python scripts/seed_intents.py
+```
+
+With Docker:
+
+```bash
+docker compose run --rm app python scripts/seed_intents.py
+```
+
+Match the shopper's message in `match_intent`. Return the best intent and its target workflow to the graph. The graph routes to the
+refusal, approved policy answer, or shopping agent workflow. Try "show me running shoes", "what is your returns policy?", and "write me a poem about the
+weather" with **Developer mode** on.
+
+File: [`agent_workflow/nodes.py`](backend/modules/ai/agent_workflow/nodes.py)
+
+Skip ahead with the solution:
+
+- `./solve 6`
+- With Docker: `docker compose run --rm app ./solve 6`
+
+---
+
+#### Exercise 7: Use Agent Playbooks
+
+Use content the shop owns and publishes separately from the application. FAQs are approved answers returned whole; Skills are
+approved procedures whose full instructions are loaded only when the task needs them.
+
+1. **Step A.** Publish the FAQs, then implement `answer_policy`. Discover the closest FAQ for a policy question and return its answer
+   exactly as published, ending the turn without a model call.
+
+   ```bash
+   uv run python scripts/seed_faqs.py
+   ```
+
+   With Docker:
+
+   ```bash
+   docker compose run --rm app python scripts/seed_faqs.py
+   ```
+
+   File: [`agent_workflow/nodes.py`](backend/modules/ai/agent_workflow/nodes.py)
+
+   Skip ahead with the solution:
+
+   - `./solve 7a`
+   - With Docker: `docker compose run --rm app ./solve 7a`
+
+2. **Step B.** Publish the Skills, then implement `look_up_playbook`. For a comparison, choose and pin the category Skill (shoes,
+   watches, topwear or bags), falling back to the general comparison Skill for mixed or unknown categories. For a return, pin its
+   approved entries. Load every Skill in full and put the guidance in the model's prompt. Select two to four product cards with
+   **Compare**, run the comparison, and try "I want to return my shoes" as a shopper with an order.
+
+   ```bash
+   uv run python scripts/seed_skills.py
+   ```
+
+   With Docker:
+
+   ```bash
+   docker compose run --rm app python scripts/seed_skills.py
+   ```
+
+   File: [`agent_workflow/nodes.py`](backend/modules/ai/agent_workflow/nodes.py)
+
+   Skip ahead with the solution:
+
+   - `./solve 7b`
+   - With Docker: `docker compose run --rm app ./solve 7b`
+
+Full solution:
+
+- `./solve 7`
+- With Docker: `docker compose run --rm app ./solve 7`
 
 ## Resources
 

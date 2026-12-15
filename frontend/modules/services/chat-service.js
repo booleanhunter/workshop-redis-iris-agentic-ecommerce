@@ -6,12 +6,13 @@ import { api } from "@services/http.js";
  * @param {string} userId
  * @param {string} sessionId
  * @param {string} message
+ * @param {string|null} intent
  * @param {(name: string, data: object) => void} onEvent
  */
-export async function streamChat(userId, sessionId, message, onEvent) {
+export async function streamChat(userId, sessionId, message, intent, onEvent) {
     const url = new URL("/api/chat", location.origin);
     url.searchParams.set("user_id", userId);
-    const body = JSON.stringify({ session_id: sessionId, message });
+    const body = JSON.stringify({ session_id: sessionId, message, intent });
     const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body });
     if (!response.ok) throw new Error("The assistant could not answer. Try again.");
 

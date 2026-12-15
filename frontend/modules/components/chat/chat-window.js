@@ -108,7 +108,7 @@ function handleChatEvent(name, data, turn) {
 }
 
 /** Send the shopper's message, and show the assistant's steps and answer as they arrive. */
-export async function runTurn(text) {
+export async function runTurn(text, intent = null) {
     if (state.chatBusy || !text) return;
     state.chatBusy = true;
     byId("composer-send").disabled = true;
@@ -118,7 +118,7 @@ export async function runTurn(text) {
     byId("messages").append(stepBox);
     const turn = { stepList: stepBox.querySelector(".step-list"), bubble: null, answer: "" };
     try {
-        await streamChat(state.user.user_id, state.sessionId, text, (name, data) => handleChatEvent(name, data, turn));
+        await streamChat(state.user.user_id, state.sessionId, text, intent, (name, data) => handleChatEvent(name, data, turn));
     } catch (error) {
         addMessage("bot", error.message, "refused");
     } finally {
