@@ -138,7 +138,6 @@ async def main() -> int:
                 orders += 1
         await create_order_index(redis)
         print(f"Wrote {', '.join(shopper['id'] for shopper in shoppers)} with empty carts, and their {orders} past orders, with the orders' search index.")
-        print("Next: add the shop to your Context Gateway (docs/setup/redis-context-gateway-setup.md).")
         return 0
     finally:
         await redis.aclose()
