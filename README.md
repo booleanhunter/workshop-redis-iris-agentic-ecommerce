@@ -24,6 +24,8 @@ You will build an AI shopping assistant that remembers each shopper, finds the r
 - [Redis Lens](https://redis.io/docs/latest/operate/iris/lens/create-lens/) shows every step the assistant takes.
 - The shop's products, carts and orders are kept in Redis.
 
+![Screenshot of the app](docs/images/shop-assistant.png)
+
 ## Set up
 
 Pick **one** of these two ways to run the workshop. Each step below shows the command for each of them where they differ.
