@@ -49,8 +49,9 @@ class Config:
     context_gateway_id = required("IRIS_CONTEXT_GATEWAY_ID")
     context_gateway_api_key = required("IRIS_CONTEXT_GATEWAY_API_KEY")
 
-    lens_endpoint = required("IRIS_LENS_ENDPOINT")
-    lens_api_key = required("IRIS_LENS_API_KEY")
+    # Redis Lens is optional. The shop runs without it, and traces are sent once the endpoint is set.
+    lens_endpoint = os.environ.get("IRIS_LENS_ENDPOINT")
+    lens_api_key = os.environ.get("IRIS_LENS_API_KEY")
     lens_agent_id = os.environ.get("IRIS_LENS_AGENT_ID", "redis-iris-shop-assistant")
 
 

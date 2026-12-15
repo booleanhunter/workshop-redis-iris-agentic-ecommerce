@@ -36,8 +36,6 @@ SETTING_NAMES = [
     "IRIS_CONTEXT_GATEWAY_URL",
     "IRIS_CONTEXT_GATEWAY_ID",
     "IRIS_CONTEXT_GATEWAY_API_KEY",
-    "IRIS_LENS_ENDPOINT",
-    "IRIS_LENS_API_KEY",
 ]
 missing = [name for name in SETTING_NAMES if not os.environ.get(name)]
 if missing:
@@ -115,8 +113,11 @@ async def main() -> int:
         await check("Redis Agent Playbooks is reachable", check_agent_playbooks),
         await check("Redis Intent Router is reachable", check_intent_router),
         await check("Redis Context Gateway is reachable", check_context_gateway),
-        await check("Redis Lens accepts a trace", check_lens),
     ]
+    if os.environ.get("IRIS_LENS_ENDPOINT") and os.environ.get("IRIS_LENS_API_KEY"):
+        results.append(await check("Redis Lens accepts a trace", check_lens))
+    else:
+        print("- Redis Lens is not set up, so it is skipped. It is optional.")
     return 0 if all(results) else 1
 
 
