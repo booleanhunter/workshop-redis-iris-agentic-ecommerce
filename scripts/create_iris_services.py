@@ -370,6 +370,21 @@ def set_up_agent_memory(name: str, database_id: str, dry_run: bool, cloud_enviro
     run_iris(["agent-memory", "memory-types", "create", store_id, "--from", str(memory_type_file)], dry_run, cloud_environment)
 
 
+def intent_router_url(dry_run: bool) -> str:
+    """Build the Intent Router URL from the Agent Memory URL. Both live on the same host, with a different first part.
+
+    The iris command line tool cannot look this URL up for a new router, but it needs it before it creates the router.
+    """
+
+    agent_memory_url = read_env_value("IRIS_AGENT_MEMORY_URL")
+    agent_memory_start = "https://agent-memory."
+    if agent_memory_url.startswith(agent_memory_start):
+        return "https://intent-router." + agent_memory_url[len(agent_memory_start):]
+    if dry_run:
+        return "https://intent-router.<same host as the Agent Memory URL>"
+    fail(f"Cannot build the Intent Router URL: IRIS_AGENT_MEMORY_URL in .env should start with {agent_memory_start}. Set IRIS_INTENT_ROUTER_URL by hand and pass it with --url.")
+
+
 def set_up_intent_router(name: str, database_id: str, dry_run: bool, cloud_environment: dict[str, str]) -> None:
     """Create the Intent Router. The key can read and write, because the seed script adds the intents."""
 
@@ -385,6 +400,7 @@ def set_up_intent_router(name: str, database_id: str, dry_run: bool, cloud_envir
             "--model", embedding_model,
             "--dimensions", embedding_dimensions,
             "--database-id", database_id,
+            "--url", intent_router_url(dry_run),
             "--template", "custom",
             "--role", "full",
             "--write-env", ".env",

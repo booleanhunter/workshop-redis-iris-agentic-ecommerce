@@ -74,8 +74,10 @@ def solution_files(steps):
     latest = {}
     for step in steps:
         for solution in sorted((SOLUTIONS / step).rglob("*")):
-            if solution.is_file():
-                latest[solution.relative_to(SOLUTIONS / step)] = (step, solution)
+            relative = solution.relative_to(SOLUTIONS / step)
+            is_generated = bool(set(relative.parts) & SKIPPED_ANYWHERE)
+            if solution.is_file() and not is_generated:
+                latest[relative] = (step, solution)
     for relative, (step, solution) in sorted(latest.items(), key=lambda item: (item[1][0], str(item[0]))):
         yield step, solution, relative
 
