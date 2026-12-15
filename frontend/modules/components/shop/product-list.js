@@ -7,6 +7,66 @@ import { syncSidebar } from "@components/sidebar/filters-sidebar.js";
 
 // Only the answer to the latest search is shown, even if an older one arrives later
 let latestSearch = 0;
+const COMPARE_MIN = 2;
+const COMPARE_MAX = 4;
+
+/** Keep the card buttons and compare bar in step with the two-to-four product compare bucket. */
+export function syncCompareControls(root = document) {
+    const selectedIds = new Set(state.compareProducts.map((product) => product.product_id));
+    root.querySelectorAll("[data-compare-product]").forEach((button) => {
+        const selected = selectedIds.has(Number(button.dataset.compareProduct));
+        button.classList.toggle("selected", selected);
+        button.setAttribute("aria-pressed", String(selected));
+        button.textContent = selected ? "✓ Compare" : "+ Compare";
+    });
+
+    const count = state.compareProducts.length;
+    root.querySelectorAll("[data-compare-bar]").forEach((bar) => (bar.hidden = count === 0));
+    root.querySelectorAll("[data-compare-count]").forEach((label) => {
+        label.textContent = count < COMPARE_MIN ? `${count} selected · choose ${COMPARE_MIN - count} more` : `${count} selected`;
+    });
+    root.querySelectorAll("[data-run-compare]").forEach((button) => {
+        button.disabled = count < COMPARE_MIN;
+        button.textContent = count < COMPARE_MIN ? "Compare selected" : `Compare ${count} products`;
+    });
+}
+
+/** Add or remove one card from Compare. The demo's compare bucket holds no more than four products. */
+export function toggleCompare(product) {
+    const selected = state.compareProducts.some((entry) => entry.product_id === product.product_id);
+    if (selected) {
+        state.compareProducts = state.compareProducts.filter((entry) => entry.product_id !== product.product_id);
+    } else if (state.compareProducts.length >= COMPARE_MAX) {
+        showNotice(`Compare holds ${COMPARE_MAX} products. Remove one first.`);
+        return;
+    } else {
+        state.compareProducts = [...state.compareProducts, product];
+    }
+    syncCompareControls();
+}
+
+/** Empty the compare bucket. */
+export function clearCompare() {
+    state.compareProducts = [];
+    syncCompareControls();
+}
+
+/** A self-contained comparison request: it routes through compare_products and gives the agent the exact selected records. */
+export function compareRequest() {
+    if (state.compareProducts.length < COMPARE_MIN) return "";
+    const categories = [...new Set(state.compareProducts.map((product) => product.sub_category))];
+    const heading = categories.length === 1 ? `${categories[0]} products` : "products from mixed categories";
+    const records = state.compareProducts.map((product, index) => {
+        return [
+            `${index + 1}. ${product.name} (product ID ${product.product_id})`,
+            `Brand: ${product.brand}; category: ${product.category} / ${product.sub_category}`,
+            `Price: ₹${product.price}; rating: ${product.rating}; stock: ${product.stock_quantity}`,
+            `Colours: ${product.colours.join(", ") || "not in the data"}; sizes: ${product.sizes.join(", ") || "not in the data"}`,
+            `Usage: ${product.usage}; season: ${product.season}; description: ${(product.description || "not in the data").slice(0, 600)}`,
+        ].join("\n");
+    });
+    return `Compare these selected ${heading} using the approved comparison playbook. Recommend one.\n\n${records.join("\n\n")}`;
+}
 
 /** The URL parameters for the filters the shopper has chosen. */
 function productQuery() {
@@ -54,6 +114,14 @@ export function productItem(product) {
     const add = item.querySelector(".add");
     add.dataset.add = product.product_id;
     add.disabled = product.stock_quantity === 0;
+
+    const compare = item.querySelector("[data-compare-product]");
+    compare.dataset.compareProduct = product.product_id;
+    compare.addEventListener("click", () => toggleCompare(product));
+    const selected = state.compareProducts.some((entry) => entry.product_id === product.product_id);
+    compare.classList.toggle("selected", selected);
+    compare.setAttribute("aria-pressed", String(selected));
+    compare.textContent = selected ? "✓ Compare" : "+ Compare";
     return item;
 }
 
@@ -86,6 +154,7 @@ function renderChips() {
 /** Open the shop: the search bar and the grid, then the first page of products. */
 export async function renderShop() {
     byId("screen").replaceChildren(clone("shop-template"));
+    syncCompareControls();
     byId("search-text").value = state.filters.text;
     byId("sort").value = state.filters.sort;
     syncSidebar();

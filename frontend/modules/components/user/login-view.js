@@ -10,6 +10,7 @@ import { resetChat } from "@components/chat/chat-window.js";
 export function showLogin() {
     state.user = null;
     state.canvas = null;
+    state.compareProducts = [];
     byId("messages").replaceChildren();
     history.replaceState(null, "", location.pathname);
     byId("top").hidden = true;
@@ -31,6 +32,7 @@ export async function signIn(name) {
 
     state.filterOptions ??= await fetchFilterOptions();
     state.filters = emptyFilters();
+    state.compareProducts = [];
     resetChat();
     state.cart = await fetchCart();
 

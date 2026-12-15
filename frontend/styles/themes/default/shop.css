@@ -26,10 +26,19 @@
 .meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 .stock { font-size: 12px; color: var(--amber); margin-top: 4px; }
 .scores { font-family: var(--mono); font-size: 10.5px; color: var(--muted); line-height: 1.5; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
-.add { margin-top: auto; margin-bottom: 12px; border: 1px solid var(--navy); background: #fff; color: var(--navy); border-radius: 8px; padding: 6px; font-size: 13px; cursor: pointer; }
-.card .meta + .add, .card .stock + .add, .card .scores + .add { margin-top: 10px; }
+.card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: auto; margin-bottom: 12px; }
+.card-actions button { border-radius: 8px; padding: 6px; font-size: 13px; cursor: pointer; }
+.add { border: 1px solid var(--navy); background: #fff; color: var(--navy); }
 .add:hover:not(:disabled) { background: var(--navy); color: #fff; }
 .add:disabled { opacity: 0.4; cursor: default; }
+.compare { border: 1px solid var(--line); background: #fff; color: var(--muted); }
+.compare:hover, .compare.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.compare-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-soft); }
+.compare-bar strong { font-size: 13px; color: var(--accent); }
+.compare-bar menu { display: flex; align-items: center; gap: 10px; }
+.compare-bar .link { border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.compare-bar .btn { border: 0; border-radius: 8px; padding: 7px 12px; background: var(--accent); color: #fff; cursor: pointer; }
+.compare-bar .btn:disabled { opacity: 0.45; cursor: default; }
 .note { font-size: 13px; color: var(--muted); margin-top: 18px; }
 .more { display: flex; justify-content: center; margin: 22px 0 8px; }
 .more button { border: 1px solid var(--navy); background: #fff; color: var(--navy); border-radius: 8px; padding: 9px 22px; font-size: 14px; cursor: pointer; }

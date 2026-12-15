@@ -212,6 +212,13 @@
             </select>
         </form>
         <ul class="chips" id="active-chips" aria-label="Active filters"></ul>
+        <section class="compare-bar" data-compare-bar hidden aria-label="Products selected for comparison">
+            <strong data-compare-count></strong>
+            <menu>
+                <li><button type="button" class="link" data-clear-compare>Clear</button></li>
+                <li><button type="button" class="btn" data-run-compare>Compare selected</button></li>
+            </menu>
+        </section>
         <p class="search-info">
             <output id="result-count"></output>
             <span class="dev-only" id="search-details"></span>
@@ -234,7 +241,10 @@
             <p class="meta"></p>
             <p class="stock" hidden></p>
             <p class="dev-only scores" hidden></p>
-            <button type="button" class="add">Add to cart</button>
+            <footer class="card-actions">
+                <button type="button" class="compare" data-compare-product aria-pressed="false">+ Compare</button>
+                <button type="button" class="add">Add to cart</button>
+            </footer>
         </article>
     </li>
 </template>
@@ -354,6 +364,13 @@
             <h2 id="results-title"></h2>
             <ul class="chips" aria-label="What the assistant searched for"></ul>
         </header>
+        <section class="compare-bar" data-compare-bar hidden aria-label="Products selected for comparison">
+            <strong data-compare-count></strong>
+            <menu>
+                <li><button type="button" class="link" data-clear-compare>Clear</button></li>
+                <li><button type="button" class="btn" data-run-compare>Compare selected</button></li>
+            </menu>
+        </section>
         <ul class="grid"></ul>
         <p class="note" hidden>The assistant found no products for this.</p>
     </section>

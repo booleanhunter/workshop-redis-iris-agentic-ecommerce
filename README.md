@@ -425,9 +425,10 @@ approved procedures whose full instructions are loaded only when the task needs 
    - `./solve 7a`
    - With Docker: `docker compose run --rm app ./solve 7a`
 
-2. **Step B.** Publish the Skills, then implement `look_up_playbook`. Pin the approved entries for a comparison or return, load every
-   Skill in full, and put the resulting guidance in the model's prompt. Try "compare these two" after finding products, and "I want
-   to return my shoes" as a shopper with an order.
+2. **Step B.** Publish the Skills, then implement `look_up_playbook`. For a comparison, choose and pin the category Skill (shoes,
+   watches, topwear or bags), falling back to the general comparison Skill for mixed or unknown categories. For a return, pin its
+   approved entries. Load every Skill in full and put the guidance in the model's prompt. Select two to four product cards with
+   **Compare**, run the comparison, and try "I want to return my shoes" as a shopper with an order.
 
    ```bash
    uv run python scripts/seed_skills.py

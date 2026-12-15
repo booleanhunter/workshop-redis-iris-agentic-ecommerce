@@ -7,7 +7,7 @@ import { byId } from "@utils/dom.js";
 import { formatPrice } from "@utils/format.js";
 import { showLogin, signIn, signInFromLogin } from "@components/user/login-view.js";
 import { syncSidebar } from "@components/sidebar/filters-sidebar.js";
-import { changeFilters, loadProducts } from "@components/shop/product-list.js";
+import { changeFilters, clearCompare, compareRequest, loadProducts } from "@components/shop/product-list.js";
 import { openProduct } from "@components/shop/product-dialog.js";
 import { addToCart, checkout, removeFromCart } from "@components/cart/cart-view.js";
 import { openReturn, startReturn } from "@components/orders/orders-view.js";
@@ -30,6 +30,14 @@ document.addEventListener("click", async (event) => {
     if (add) {
         byId("product-dialog").close();
         return addToCart(Number(add.dataset.add));
+    }
+
+    if (target.closest("[data-clear-compare]")) return clearCompare();
+    if (target.closest("[data-run-compare]")) {
+        const request = compareRequest();
+        if (!request) return;
+        await show("assistant");
+        return runTurn(request, "compare_products");
     }
 
     const removeLine = target.closest("[data-remove-line]");

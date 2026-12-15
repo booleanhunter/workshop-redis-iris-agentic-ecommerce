@@ -10,7 +10,7 @@ All of them are in the `scripts/` folder, and you run each one with `uv run pyth
 | [`seed_agent_memory.py`](../scripts/seed_agent_memory.py) | Gives each shopper a long-term memory of their preferences (sizes, brands, budget), so the assistant knows them from the first message. | After you have set up Agent Memory and added the `shopper_preference` memory type. The workshop runs it in Exercise 3. |
 | [`seed_intents.py`](../scripts/seed_intents.py) | Publishes the shop's intents to the Intent Router. | After you have set up the Intent Router. The workshop runs it in Exercise 6. |
 | [`seed_faqs.py`](../scripts/seed_faqs.py) | Publishes the shop's FAQs (returns, refunds, delivery) to Agent Playbooks. | After you have set up Agent Playbooks. The workshop runs it in Exercise 7A. |
-| [`seed_skills.py`](../scripts/seed_skills.py) | Publishes the shop's Skills (how to compare products, how to handle a return) to Agent Playbooks. | After you have set up Agent Playbooks. The workshop runs it in Exercise 7B. |
+| [`seed_skills.py`](../scripts/seed_skills.py) | Publishes the shop's Skills (category-specific product comparisons and return handling) to Agent Playbooks. | After you have set up Agent Playbooks. The workshop runs it in Exercise 7B. |
 
 ## Seed everything at once
 

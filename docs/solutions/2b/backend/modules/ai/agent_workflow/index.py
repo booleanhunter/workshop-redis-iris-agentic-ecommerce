@@ -82,7 +82,7 @@ async def save_turn(session_id: str, user_id: str, messages: list[Message]) -> N
 
 
 # %%
-async def run_turn(user_id: str, session_id: str, message: str, send: Send) -> None:
+async def run_turn(user_id: str, session_id: str, message: str, send: Send, intent: str | None = None) -> None:
     """
     One turn: load the conversation from the session in Agent Memory, run the graph for the shopper's message and send what happens to
     `send` as it happens (see stream_events.py), then save what was said. The last event is "done".
@@ -101,8 +101,8 @@ async def run_turn(user_id: str, session_id: str, message: str, send: Send) -> N
             "message": message,
             "messages": [*history, HumanMessage(message)],
             "conversation_summary": conversation["summary"],
-            "intent": None,
-            "route": None,
+            "intent": intent,
+            "route": "shopping_agent" if intent == "compare_products" else None,
             "is_answered": False,
             "playbook": None,
             "long_term_memories": [],

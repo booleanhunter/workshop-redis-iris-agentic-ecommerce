@@ -15,6 +15,7 @@
 
 # %%
 import asyncio
+import re
 
 from langchain_core.messages import AIMessage, SystemMessage
 from langgraph.config import get_stream_writer
@@ -36,6 +37,32 @@ tools = [*shop_tools, *memory_tools]
 intent_router = IntentRouter.from_env()
 agent_playbooks = AgentPlaybooks.from_env()
 
+# The comparison demo chooses a category Skill when all products belong to one supported category, and uses the general Skill for a
+# mixed bucket. This chat workflow has no compare bucket, so use the current request and nearby conversation to make the same choice.
+COMPARISON_SKILL_TERMS = {
+    "shoes": ("shoe", "shoes", "sneaker", "sneakers", "trainer", "trainers", "footwear"),
+    "watches": ("watch", "watches", "timepiece", "timepieces"),
+    "topwear": ("topwear", "shirt", "shirts", "t-shirt", "t-shirts", "tshirt", "tshirts", "sweater", "sweaters", "jacket", "jackets", "kurta", "kurtas"),
+    "bags": ("bag", "bags", "handbag", "handbags", "backpack", "backpacks", "rucksack", "rucksacks"),
+}
+
+
+def comparison_skill_key(state: AgentState) -> str:
+    """Choose the category comparison Skill, or the general Skill when the category is mixed or unknown."""
+
+    def categories_in(text: str) -> list[str]:
+        return [
+            category
+            for category, terms in COMPARISON_SKILL_TERMS.items()
+            if any(re.search(rf"(?<!\w){re.escape(term)}(?!\w)", text.casefold()) for term in terms)
+        ]
+
+    categories = categories_in(state["message"])
+    if not categories:
+        categories = categories_in(" ".join(message.text for message in state["messages"][-4:-1]))
+    category = categories[0] if len(categories) == 1 else "general"
+    return f"compare-{category}"
+
 
 # %% [markdown]
 # ## Exercise 6 (solved): route the message with the Intent Router
@@ -44,6 +71,7 @@ agent_playbooks = AgentPlaybooks.from_env()
 # `intent` and its target reference as `route`.
 #
 # - Read the closest match from `matches.best`.
+# - When a UI action already supplied an intent and route, keep them instead of matching its generated message.
 # - For the `refuse` route, return the fixed `REFUSAL` as an `AIMessage` and set `is_answered` to `True`.
 # - When nothing matches, return nothing and let the model decide.
 #
@@ -58,6 +86,10 @@ async def match_intent(state: AgentState):
 
     An off-topic message is refused here: the reply is the fixed refusal, with no memories and no model call, and the turn ends.
     """
+
+    if state["intent"] is not None and state["route"] is not None:
+        get_stream_writer()({"summary": f"Selected {state['intent']}", "info": "Intent supplied by the UI action"})
+        return {}
 
     try:
         matches = await intent_router.amatch(state["message"], limit=1)
@@ -83,6 +115,10 @@ async def match_intent(state: AgentState):
 #
 # ```python
 # async def match_intent(state: AgentState):
+#     if state["intent"] is not None and state["route"] is not None:
+#         get_stream_writer()({"summary": f"Selected {state['intent']}", "info": "Intent supplied by the UI action"})
+#         return {}
+#
 #     try:
 #         matches = await intent_router.amatch(state["message"], limit=1)
 #     except Exception:
@@ -222,13 +258,13 @@ async def recall_memories(state: AgentState):
 # **What to do:** choose the approved entries for the matched intent, discover them with `agent_playbooks.adiscover`, and return their
 # text as `playbook`.
 #
-# - For `compare_products`, pin `compare-general`.
+# - For `compare_products`, call `comparison_skill_key(state)` and pin the returned category Skill.
 # - For `start_return`, pin `returns-handling`, `returns-policy`, and `refund-timing`.
 # - FAQ entries already contain their answer. Load each Skill with `await agent_playbooks.askill(entry)`.
 # - Join the prompt blocks and return them as `playbook`. Other intents need no playbook.
 #
-# First publish the Skills with `docker compose run --rm app python scripts/seed_skills.py`. Then compare two products, or sign in as
-# a shopper with an order and request a return.
+# First publish the Skills with `docker compose run --rm app python scripts/seed_skills.py`. Then find shoes and ask to compare the
+# first two; the trace should show `compare-shoes`. For the fallback, compare products from mixed categories.
 
 
 # %%
@@ -252,11 +288,12 @@ async def look_up_playbook(state: AgentState):
 #
 # ```python
 # async def look_up_playbook(state: AgentState):
-#     entries_by_intent = {
-#         "compare_products": ["compare-general"],
-#         "start_return": ["returns-handling", "returns-policy", "refund-timing"],
-#     }
-#     pinned = entries_by_intent.get(state["intent"] or "", [])
+#     if state["intent"] == "compare_products":
+#         pinned = [comparison_skill_key(state)]
+#     elif state["intent"] == "start_return":
+#         pinned = ["returns-handling", "returns-policy", "refund-timing"]
+#     else:
+#         pinned = []
 #     if not pinned:
 #         get_stream_writer()({"summary": "No playbook needed", "info": "This intent has no approved procedure"})
 #         return {}
