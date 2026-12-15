@@ -1,0 +1,14 @@
+# Left out of the Vercel image, so your keys and your own files never go into it.
+# The photos in data/ are not left out here, because the finished shop serves them from the image.
+.git
+.venv
+.env
+.env.*
+!.env.example
+.claude
+__pycache__
+.ruff_cache
+.mypy_cache
+.DS_Store
+.solve-backup
+build
