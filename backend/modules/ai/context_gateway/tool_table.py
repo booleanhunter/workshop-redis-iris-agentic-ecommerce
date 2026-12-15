@@ -4,8 +4,6 @@ to read what each of its arguments means. Nothing here talks to the Gateway: it 
 import html
 import textwrap
 
-from IPython.display import HTML, display
-
 
 def first_paragraph(text: str) -> str:
     """A tool's description can be long. The table shows only its first paragraph, on one line."""
@@ -168,6 +166,9 @@ def show_tools(tools: list) -> None:
     rows = read_tools(tools)
 
     if is_notebook():
+        # Imported here, because the running shop does not install IPython. Only the notebook has it.
+        from IPython.display import HTML, display
+
         display(HTML(html_table(rows)))
         return
 

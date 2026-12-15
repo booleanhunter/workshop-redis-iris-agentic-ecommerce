@@ -181,6 +181,20 @@ uv run uvicorn backend.main:app --port 3000 --reload      # restarts when you sa
 
 Open http://localhost:3000?user=ashwin to go straight into the shop as a shopper. The name after `user=` is the shopper's ID. Without it, the page asks you to type a name or pick one of the three seeded shoppers, and then adds `?user=` to the address. Use the **Developer mode** switch at the top to see how long each search took, which Redis command it used, and the scores of each product.
 
+### See the finished app (optional)
+
+```bash
+./solve run --port 5010
+```
+
+With Docker (the app must be running):
+
+```bash
+docker compose exec app ./solve run --port 5010
+```
+
+Open http://localhost:5010.
+
 ## Workshop instructions
 
 You spend your time on the Redis Iris code. The rest of the shop is already written. The assistant you start with has no memory and no Context Gateway tools, and each exercise adds one piece.

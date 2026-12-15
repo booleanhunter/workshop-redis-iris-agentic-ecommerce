@@ -20,6 +20,7 @@ services:
     command: uvicorn backend.main:app --port 3000 --reload
     ports:
       - "127.0.0.1:3000:3000"  # The shop and the assistant
+      - "127.0.0.1:5010:5010"  # Finished app, from ./solve run
 
   jupyter:
     <<: *workshop
