@@ -20,6 +20,7 @@ export const DEVELOPER_STORAGE_KEY = "redi-to-wear-developer";
 /** What a shopper can try asking: the card on the welcome screen, and the chip under the chat. */
 export const SUGGESTIONS = [
     { icon: "🔎", label: "Find a product", text: "Find me something to wear" },
+    { icon: "⚖️", label: "Compare products", text: "Help me compare products" },
     { icon: "🛒", label: "Check your cart", text: "What is in my cart?" },
     { icon: "📦", label: "Track an order", text: "Where is my order?" },
 ];

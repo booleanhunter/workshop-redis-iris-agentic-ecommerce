@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from backend.modules.cart.domain.cart_service import add_to_cart, get_cart, remove_from_cart
 from backend.modules.order.data.order_store import list_orders
 from backend.modules.order.domain.order_service import place_order, start_return
+from backend.modules.product.data.product_reader import load_product
 from backend.modules.product.domain.product_filters import ProductFilters
 from backend.modules.product.domain.product_search import search_products
 
@@ -167,4 +168,68 @@ async def start_return_tool(order_id: int, reason: str, user_id: str) -> dict:
         return {"error": str(error)}
 
 
-shop_tools = [search_products_tool, view_cart_tool, view_orders_tool, add_to_cart_tool, remove_from_cart_tool, place_order_tool, start_return_tool]
+class ProsAndCons(BaseModel):
+    product_id: int = Field(description="The id of the product these points are about")
+    pros: list[str] = Field(description="One to three short good points of this product for this shopper")
+    cons: list[str] = Field(description="One to three short drawbacks of this product for this shopper. Say so when the data shows none.")
+
+
+class ComparisonCriterion(BaseModel):
+    name: str = Field(description='What is compared, for example "Best for" or "Value for money"')
+    value_per_product: list[str] = Field(description='One short value for each product, in the same order as product_ids. Write "not in the data" when the product fields do not answer it.')
+
+
+class FormatProductComparisonInput(BaseModel):
+    product_ids: list[int] = Field(min_length=2, max_length=4, description="The ids of the two to four products compared, each once")
+    criteria: list[ComparisonCriterion] = Field(description="The criteria of the comparison Skill, one for each")
+    pros_and_cons: list[ProsAndCons] = Field(description="The good points and the drawbacks, one entry for each product")
+    recommended_product_id: int = Field(description="The id of the product you recommend. It must be one of product_ids.")
+    reasons_to_recommend: list[str] = Field(description="Two to four short reasons for the recommendation, in plain words")
+    summary_for_shopper: str = Field(description="Two sentences for the shopper, in plain words")
+
+
+@tool(
+    "format_product_comparison",
+    args_schema=FormatProductComparisonInput,
+    description=(
+        "Formats a comparison of 2 or more products you have already worked out, and shows it on the shopper's screen as a table with a recommendation. "
+        "It does not compare anything itself: it only lays out the result you give it. So first do the comparison, by following "
+        "the steps of the relevant comparison playbook for these products and using the criteria it lists, and decide the "
+        "recommendation and the reasons yourself from the product details and what you remember about the shopper. Then pass the "
+        "finished result to this tool, once."
+    ),
+)
+async def format_product_comparison_tool(
+    product_ids: list[int], criteria: list[ComparisonCriterion], pros_and_cons: list[ProsAndCons], recommended_product_id: int, reasons_to_recommend: list[str], summary_for_shopper: str
+) -> dict:
+    """Check the comparison, add what the page needs to show each product, and return it. The page shows it beside the chat."""
+
+    if len(set(product_ids)) != len(product_ids):
+        return {"error": "Each product can be compared only once."}
+    if recommended_product_id not in product_ids:
+        return {"error": "The recommended product must be one of the products compared."}
+
+    products = []
+    for product_id in product_ids:
+        product = await load_product(product_id)
+        if product is None:
+            return {"error": f"There is no product with the id {product_id}."}
+        # The long write-up is for the product page. The comparison does not need it.
+        product.pop("details", None)
+        products.append(product)
+
+    checked_criteria = []
+    for criterion in criteria:
+        if len(criterion.value_per_product) != len(product_ids):
+            return {"error": f"The criterion \"{criterion.name}\" needs one value for each of the {len(product_ids)} products, in the order of product_ids."}
+        checked_criteria.append({"name": criterion.name, "value_per_product": criterion.value_per_product})
+
+    for product in products:
+        product_pros_and_cons = next((entry for entry in pros_and_cons if entry.product_id == product["product_id"]), None)
+        product["pros"] = product_pros_and_cons.pros if product_pros_and_cons else []
+        product["cons"] = product_pros_and_cons.cons if product_pros_and_cons else []
+
+    return {"products": products, "criteria": checked_criteria, "recommended_product_id": recommended_product_id, "reasons_to_recommend": reasons_to_recommend, "summary_for_shopper": summary_for_shopper}
+
+
+shop_tools = [search_products_tool, view_cart_tool, view_orders_tool, add_to_cart_tool, remove_from_cart_tool, place_order_tool, start_return_tool, format_product_comparison_tool]

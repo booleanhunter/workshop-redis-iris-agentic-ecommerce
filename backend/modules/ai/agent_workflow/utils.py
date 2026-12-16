@@ -65,12 +65,17 @@ def describe_result(tool_name: str, arguments: dict, result) -> tuple[str, str]:
     if tool_name == "shop__summarize_product":
         return f"Worked out the {arguments.get('function')} of {arguments.get('field')}", f"{arguments}: {len(result['groups'])} groups"
 
+    if tool_name == "format_product_comparison":
+        recommended = next(product for product in result["products"] if product["product_id"] == result["recommended_product_id"])
+        compared = plural(len(result["products"]), "product")
+        return f"Compared {compared}", f"Showed {compared} side by side on {plural(len(result['criteria']), 'criterion')}: recommended {recommended['name']}"
+
     orders = plural(len(result), "order")
     return f"Found {orders}", f"Read the orders of the signed-in shopper: {orders}"
 
 
 def to_attachment(tool_name: str, arguments: dict, result) -> dict | None:
-    """What the page shows next to the chat for what a tool found or did: products, the cart, or orders. None when there is
+    """What the page shows next to the chat for what a tool found or did: products, the cart, orders, or a comparison. None when there is
     nothing to show, such as when the tool failed."""
 
     if isinstance(result, dict) and "error" in result:
@@ -85,6 +90,8 @@ def to_attachment(tool_name: str, arguments: dict, result) -> dict | None:
         return {"type": "order", "data": {"order": result, "title": "Return started"}}
     if tool_name == "view_orders":
         return {"type": "orders", "data": {"orders": result}}
+    if tool_name == "format_product_comparison":
+        return {"type": "comparison", "data": result}
     if tool_name == "shop__filter_product":
         return {"type": "products", "data": {"query": None, "max_price": None, "products": result["results"]}}
     if tool_name == "shop__get_product_by_id":

@@ -3,7 +3,7 @@
 Every event is a dict with an "event" and its "data":
 - "step": something the assistant is doing or has done, such as reading the session, calling the model or running a tool. It comes
   as running, then with a summary of what it did, and as done with how long it took, always with the same id.
-- "attachment": what a tool found or did, for the page to show: products, the cart, or orders.
+- "attachment": what a tool found or did, for the page to show: products, the cart, orders, or a comparison.
 - "token": a piece of the answer, as the model writes it.
 - "done": the answer is complete, with how long it took and how many tokens it used.
 - "error": the turn failed.
@@ -32,6 +32,7 @@ STEPS = {
     "remove_from_cart": {"friendly": "Taking it out of your cart", "label": "Tool call: remove_from_cart", "service": "shop services", "choice": "Take it out of your cart"},
     "place_order": {"friendly": "Placing your order", "label": "Tool call: place_order", "service": "shop services", "choice": "Place your order"},
     "start_return": {"friendly": "Starting your return", "label": "Tool call: start_return", "service": "shop services", "choice": "Start your return"},
+    "format_product_comparison": {"friendly": "Putting the comparison on your screen", "label": "Tool call: format_product_comparison", "service": "shop services", "choice": "Format a product comparison"},
     "shop__filter_product": {"friendly": "Looking up the catalogue", "label": "Tool call: shop__filter_product", "service": "Context Gateway", "choice": "Filter the catalogue"},
     "shop__get_product_by_id": {"friendly": "Looking up a product", "label": "Tool call: shop__get_product_by_id", "service": "Context Gateway", "choice": "Look up a product"},
     "shop__summarize_product": {"friendly": "Working out the figures", "label": "Tool call: shop__summarize_product", "service": "Context Gateway", "choice": "Work out a figure for the catalogue"},

@@ -1,6 +1,6 @@
 """
 What happens around every tool call of the tools node: the tool runs, then what it returned is turned into a summary of what it
-did, and into what the page shows next to the chat (products, the cart, orders).
+did, and into what the page shows next to the chat (products, the cart, orders, a comparison).
 """
 
 import json

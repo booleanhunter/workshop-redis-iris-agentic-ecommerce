@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="/styles/themes/default/shop.css" />
     <link rel="stylesheet" href="/styles/themes/default/cart.css" />
     <link rel="stylesheet" href="/styles/themes/default/orders.css" />
+    <link rel="stylesheet" href="/styles/themes/default/comparison.css" />
     <link rel="stylesheet" href="/styles/themes/default/dialogs.css" />
     <link rel="stylesheet" href="/styles/themes/default/canvas.css" />
     <link rel="stylesheet" href="/styles/themes/default/chat.css" />
@@ -336,6 +337,61 @@
         <img alt="" />
         <p class="line-text"><strong class="line-name"></strong><span class="line-brand"></span><small class="line-quantity"></small></p>
         <data class="line-total"></data>
+    </li>
+</template>
+<!-- Comparison: what the assistant worked out for the products the shopper chose, shown next to the chat -->
+<template id="comparison-template">
+    <section class="comparison" aria-labelledby="comparison-title">
+        <header class="canvas-head">
+            <h2 id="comparison-title"></h2>
+        </header>
+        <section class="verdict" aria-labelledby="verdict-title">
+            <h3 id="verdict-title" class="verdict-title"><span aria-hidden="true">✦</span><span><span class="brand-red">Redi</span>ToWear recommends</span></h3>
+            <article class="winner">
+                <img class="winner-photo" alt="" />
+                <div class="winner-info">
+                    <p class="winner-brand"></p>
+                    <h4 class="winner-name"></h4>
+                    <p class="winner-meta"><data class="winner-price"></data><span class="winner-stock"></span></p>
+                    <p class="summary"></p>
+                    <ul class="reasons"></ul>
+                    <button type="button" class="btn winner-add" data-add>Add to cart</button>
+                </div>
+            </article>
+        </section>
+        <section class="panel" aria-labelledby="criteria-title">
+            <h3 id="criteria-title">How they compare</h3>
+            <table class="criteria">
+                <thead>
+                    <tr><th scope="col">Criterion</th></tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+        <section class="panel" aria-labelledby="pros-cons-title">
+            <h3 id="pros-cons-title">Good points and drawbacks</h3>
+            <ul class="pros-cons"></ul>
+        </section>
+    </section>
+</template>
+<template id="comparison-heading-template">
+    <th scope="col">
+        <img class="compare-photo" alt="" />
+        <strong class="compare-name"></strong>
+        <span class="compare-brand"></span>
+        <data class="compare-price"></data>
+    </th>
+</template>
+<template id="comparison-row-template">
+    <tr><th scope="row"></th></tr>
+</template>
+<template id="comparison-product-template">
+    <li>
+        <article>
+            <h4 class="compare-name"></h4>
+            <ul class="pros" aria-label="Good points"></ul>
+            <ul class="cons" aria-label="Drawbacks"></ul>
+        </article>
     </li>
 </template>
 <!-- Assistant: the welcome and what the assistant found, shown next to the chat -->

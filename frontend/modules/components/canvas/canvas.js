@@ -4,6 +4,7 @@ import { byId, clone } from "@utils/dom.js";
 import { formatPrice } from "@utils/format.js";
 import { productItem, syncCompareControls } from "@components/shop/product-list.js";
 import { ordersView } from "@components/orders/orders-view.js";
+import { comparisonView } from "@components/comparison/comparison-view.js";
 
 /** The welcome: what the assistant can do, and what to try asking. */
 function heroView() {
@@ -43,6 +44,7 @@ export function renderCanvas() {
     const found = state.canvas;
     if (!found) return heroView();
     if (found.type === "orders") return ordersView(found.data.orders);
+    if (found.type === "comparison") return comparisonView(found.data);
 
     const view = clone("results-template");
     const products = found.data.products;

@@ -48,6 +48,9 @@ export function attachmentCard(found) {
         if (found.data.max_price) search.push(`under ${formatPrice(found.data.max_price)}`);
         addText(`${products.length} product${products.length === 1 ? "" : "s"} found`, search.join(" · "));
         cards.replaceChildren(...products.map(miniItem));
+    } else if (found.type === "comparison") {
+        const recommended = found.data.products.find((product) => product.product_id === found.data.recommended_product_id);
+        addText(`Compared ${found.data.products.length} products`, `Recommended: ${recommended.name}`);
     } else if (found.type === "orders") {
         for (const order of found.data.orders) {
             addText(`Order #${order.order_id} · ${order.status}`, order.items.map((line) => line.name).join(", "));
