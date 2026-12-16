@@ -8,9 +8,9 @@
 # A step that is not written yet says "Not implemented yet" and changes nothing, so the turn carries on without it.
 #
 # - **Exercise 4B (solved):** `recall_memories`, which runs before the assistant.
-# - **Exercise 6 (solved):** `match_intent`, which routes the message before any model call.
-# - **Exercise 7A:** `answer_policy`, which returns an approved FAQ answer.
-# - **Exercise 7B:** `look_up_playbook`, which loads approved task instructions.
+# - **Exercise 7:** `match_intent`, which routes the message before any model call.
+# - **Exercise 6A (solved):** `answer_policy`, which returns an approved FAQ answer.
+# - **Exercise 6B (solved):** `look_up_playbook`, which loads approved task instructions.
 
 
 # %%
@@ -65,7 +65,7 @@ def comparison_skill_key(state: AgentState) -> str:
 
 
 # %% [markdown]
-# ## Exercise 6 (solved): route the message with the Intent Router
+# ## Exercise 7: route the message with the Intent Router
 #
 # **What to do:** match the shopper's message with `await intent_router.amatch(..., limit=1)`, and return the best match's name as
 # `intent` and its target reference as `route`.
@@ -87,27 +87,12 @@ async def match_intent(state: AgentState):
     An off-topic message is refused here: the reply is the fixed refusal, with no memories and no model call, and the turn ends.
     """
 
-    if state["intent"] is not None and state["route"] is not None:
-        get_stream_writer()({"summary": f"Selected {state['intent']}", "info": "Intent supplied by the UI action"})
-        return {}
+    get_stream_writer()({"summary": "Not implemented yet", "info": ""})
 
-    try:
-        matches = await intent_router.amatch(state["message"], limit=1)
-    except Exception:
-        get_stream_writer()({"summary": "Intent Router unavailable", "info": "The model will decide what to do"})
-        return {}
+    # TODO start (Exercise 7): match the message, return its intent and target route, and handle `refuse`.
+    return {}
 
-    match = matches.best
-    if match is None:
-        get_stream_writer()({"summary": "No intent matched", "info": "The model will decide what to do"})
-        return {}
-
-    get_stream_writer()({"summary": f"Matched {match.name}", "info": f"Score: {match.score:.2f}"})
-    route = match.target.ref if match.target is not None else None
-    result = {"intent": match.name, "route": route}
-    if route == "refuse":
-        result.update({"messages": [AIMessage(REFUSAL)], "is_answered": True})
-    return result
+    # TODO end (Exercise 7)
 
 # %% [markdown]
 # <details>
@@ -142,7 +127,7 @@ async def match_intent(state: AgentState):
 
 
 # %% [markdown]
-# ## Exercise 7A: answer policy questions from approved FAQs
+# ## Exercise 6A (solved): answer policy questions from approved FAQs
 #
 # **What to do:** discover published content with `await agent_playbooks.adiscover(...)`, take `discovery.best_faq`, and return its
 # approved answer.
@@ -161,13 +146,19 @@ async def answer_policy(state: AgentState):
     the reply, as published: no memories, no model call. Otherwise nothing changes and the turn carries on to the model.
     """
 
-    get_stream_writer()({"summary": "Not implemented yet", "info": ""})
+    try:
+        discovery = await agent_playbooks.adiscover(state["message"], audience="shopper", limit=3)
+        found = discovery.best_faq
+    except Exception:
+        get_stream_writer()({"summary": "FAQ lookup unavailable", "info": "The assistant will answer without an approved FAQ"})
+        return {}
 
-    # TODO start (Exercise 7A): discover the best FAQ and return its approved answer.
-    return {}
+    if found is None or found.faq is None:
+        get_stream_writer()({"summary": "No approved FAQ found", "info": "The assistant will answer"})
+        return {}
 
-    # TODO end (Exercise 7A)
-
+    get_stream_writer()({"summary": "Answered from the approved FAQ", "info": found.label})
+    return {"messages": [AIMessage(found.faq.answer)], "is_answered": True}
 
 # %% [markdown]
 # <details>
@@ -247,7 +238,7 @@ async def recall_memories(state: AgentState):
 
 
 # %% [markdown]
-# ## Exercise 7B: load approved procedures for comparisons and returns
+# ## Exercise 6B (solved): load approved procedures for comparisons and returns
 #
 # **What to do:** choose the approved entries for the matched intent, discover them with `agent_playbooks.adiscover`, and return their
 # text as `playbook`.
@@ -268,13 +259,28 @@ async def look_up_playbook(state: AgentState):
     return, or the compare Skill for a comparison. It is put in the prompt. For other requests there is nothing to fetch.
     """
 
-    get_stream_writer()({"summary": "Not implemented yet", "info": ""})
+    if state["intent"] == "compare_products":
+        pinned = [comparison_skill_key(state)]
+    elif state["intent"] == "start_return":
+        pinned = ["returns-handling", "returns-policy", "refund-timing"]
+    else:
+        pinned = []
+    if not pinned:
+        get_stream_writer()({"summary": "No playbook needed", "info": "This intent has no approved procedure"})
+        return {}
 
-    # TODO start (Exercise 7B): discover the entries for this intent, load each Skill, and return the prompt blocks.
-    return {}
+    try:
+        discovery = await agent_playbooks.adiscover(state["message"], limit=5, pin=pinned)
+        approved = discovery.pinned
+        blocks = [entry.as_prompt() for entry in approved if entry.entry_type == "faq"]
+        skills = await asyncio.gather(*(agent_playbooks.askill(entry) for entry in approved if entry.entry_type == "skill"))
+        blocks.extend(skill.as_prompt() for skill in skills)
+    except Exception:
+        get_stream_writer()({"summary": "Playbook lookup unavailable", "info": "The assistant will continue without it"})
+        return {}
 
-    # TODO end (Exercise 7B)
-
+    get_stream_writer()({"summary": f"Loaded {plural(len(blocks), 'playbook entry')}", "info": " · ".join(pinned)})
+    return {"playbook": "\n\n".join(blocks)}
 
 # %% [markdown]
 # <details>
