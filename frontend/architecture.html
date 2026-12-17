@@ -285,8 +285,8 @@
 
             <!-- The steps of the workflow, and where it can end early -->
 
-            <!-- Match the intent (exercise 7) -->
-            <g data-ex="7" data-step="match" class="node exercise" tabindex="0" data-title="Match the intent" data-info="Works out what the shopper wants by the meaning of the sentence, before any model is called, using the Intent Router. An off-topic message gets a fixed, polite refusal and the turn ends. A question about shop policy goes to Answer from the FAQ. Anything else goes to Recall memories.">
+            <!-- Match the intent (exercise 6) -->
+            <g data-ex="6" data-step="match" class="node exercise" tabindex="0" data-title="Match the intent" data-info="Works out what the shopper wants by the meaning of the sentence, before any model is called, using the Intent Router. An off-topic message gets a fixed, polite refusal and the turn ends. A question about shop policy goes to Answer from the FAQ. Anything else goes to Recall memories.">
                 <rect class="box" x="330" y="285" width="110" height="80" rx="8" />
                 <text class="title step" x="385.0" y="322">Match</text>
                 <text class="title step" x="385.0" y="341">the intent</text>
@@ -297,8 +297,8 @@
                 </g>
             </g>
 
-            <!-- Answer from the FAQ (exercise 6) -->
-            <g data-ex="6" data-step="faq" class="node exercise" tabindex="0" data-title="Answer from the FAQ" data-info="Only for a policy question such as returns or delivery. If Agent Playbooks has an approved FAQ answer, that is the reply, as published, with no model call and the turn ends. If it has none, the turn carries on to Recall memories.">
+            <!-- Answer from the FAQ (exercise 7) -->
+            <g data-ex="7" data-step="faq" class="node exercise" tabindex="0" data-title="Answer from the FAQ" data-info="Only for a policy question such as returns or delivery. If Agent Playbooks has an approved FAQ answer, that is the reply, as published, with no model call and the turn ends. If it has none, the turn carries on to Recall memories.">
                 <rect class="box" x="470" y="285" width="110" height="80" rx="8" />
                 <text class="title step" x="525.0" y="322">Answer</text>
                 <text class="title step" x="525.0" y="341">from the FAQ</text>
@@ -321,8 +321,8 @@
                 </g>
             </g>
 
-            <!-- Look up the playbook (exercise 6) -->
-            <g data-ex="6" data-step="playbook" class="node exercise" tabindex="0" data-title="Look up the playbook" data-info="Finds the approved way of doing the task in Agent Playbooks, such as how to compare products, and hands it to the model as guidance.">
+            <!-- Look up the playbook (exercise 7) -->
+            <g data-ex="7" data-step="playbook" class="node exercise" tabindex="0" data-title="Look up the playbook" data-info="Finds the approved way of doing the task in Agent Playbooks, such as how to compare products, and hands it to the model as guidance.">
                 <rect class="box" x="790" y="285" width="110" height="80" rx="8" />
                 <text class="title step" x="845.0" y="322">Look up</text>
                 <text class="title step" x="845.0" y="341">the playbook</text>
@@ -349,15 +349,15 @@
                 </g>
             </g>
 
-            <!-- Off-topic: the refusal (exercise 7) -->
-            <g data-ex="7" class="node exercise" tabindex="0" data-title="Off-topic: the refusal" data-info="An off-topic message gets a fixed, polite refusal as the reply. No memory is read, no FAQ is looked up and no model is called.">
+            <!-- Off-topic: the refusal (exercise 6) -->
+            <g data-ex="6" class="node exercise" tabindex="0" data-title="Off-topic: the refusal" data-info="An off-topic message gets a fixed, polite refusal as the reply. No memory is read, no FAQ is looked up and no model is called.">
                 <circle class="box" cx="385" cy="432" r="30" />
                 <text class="title tiny" x="385" y="430">return</text>
                 <text class="title tiny" x="385" y="443">refusal</text>
             </g>
 
-            <!-- A policy question: the FAQ answer (exercise 6) -->
-            <g data-ex="6" class="node exercise" tabindex="0" data-title="A policy question: the FAQ answer" data-info="When Agent Playbooks has an approved answer to a policy question, it is the reply, with no model call.">
+            <!-- A policy question: the FAQ answer (exercise 7) -->
+            <g data-ex="7" class="node exercise" tabindex="0" data-title="A policy question: the FAQ answer" data-info="When Agent Playbooks has an approved answer to a policy question, it is the reply, with no model call.">
                 <circle class="box" cx="545" cy="432" r="30" />
                 <text class="title tiny" x="545" y="430">return</text>
                 <text class="title tiny" x="545" y="443">answer</text>
@@ -477,8 +477,8 @@
                     <text class="sub left" x="166" y="773">per turn</text>
                 </g>
 
-                <!-- Intent Router (exercise 7) -->
-                <g data-ex="7" class="node exercise" tabindex="0" data-title="Intent Router" data-info="Decides by meaning what a message is about, so an off-topic message or a known policy question costs no model call. Used by Match the intent.">
+                <!-- Intent Router (exercise 6) -->
+                <g data-ex="6" class="node exercise" tabindex="0" data-title="Intent Router" data-info="Decides by meaning what a message is about, so an off-topic message or a known policy question costs no model call. Used by Match the intent.">
                     <rect class="box" x="290" y="700" width="130" height="95" rx="14" />
                     <image aria-hidden="true" href="icons/intent-router.png" x="300" y="710" width="38" height="38" />
                     <text class="title left card" x="346" y="726">Intent</text>
@@ -486,8 +486,8 @@
                     <text class="file left" x="300" y="775">intent_router/</text>
                 </g>
 
-                <!-- Agent Playbooks (exercise 6) -->
-                <g data-ex="6" class="node exercise" tabindex="0" data-title="Agent Playbooks" data-info="Approved content that the shop controls: FAQ answers, and guidance for tasks such as comparing products. Found by meaning. Used by Answer from the FAQ and Look up the playbook.">
+                <!-- Agent Playbooks (exercise 7) -->
+                <g data-ex="7" class="node exercise" tabindex="0" data-title="Agent Playbooks" data-info="Approved content that the shop controls: FAQ answers, and guidance for tasks such as comparing products. Found by meaning. Used by Answer from the FAQ and Look up the playbook.">
                     <rect class="box" x="450" y="700" width="160" height="95" rx="14" />
                     <image aria-hidden="true" href="icons/playbooks-icon.png" x="460" y="710" width="38" height="38" />
                     <text class="title left card" x="506" y="726">Agent</text>
@@ -606,38 +606,38 @@
 
             <!-- Inside the workflow -->
 
-            <!-- Match the intent to Answer from the FAQ (exercise 7) -->
-            <g data-ex="7" class="edge flow exercise-edge">
+            <!-- Match the intent to Answer from the FAQ (exercise 6) -->
+            <g data-ex="6" class="edge flow exercise-edge">
                 <path d="M440 325 H470" marker-end="url(#arrow-red)" />
             </g>
 
-            <!-- Answer from the FAQ to Recall memories: a miss (exercise 6) -->
-            <g data-ex="6" class="edge flow exercise-edge">
+            <!-- Answer from the FAQ to Recall memories: a miss (exercise 7) -->
+            <g data-ex="7" class="edge flow exercise-edge">
                 <path d="M580 325 H630" marker-end="url(#arrow-red)" />
             </g>
-            <text data-ex="6" class="label small" x="605" y="317" text-anchor="middle">miss</text>
+            <text data-ex="7" class="label small" x="605" y="317" text-anchor="middle">miss</text>
 
-            <!-- Recall memories to Look up the playbook (exercise 6) -->
-            <g data-ex="6" class="edge flow exercise-edge">
+            <!-- Recall memories to Look up the playbook (exercise 7) -->
+            <g data-ex="7" class="edge flow exercise-edge">
                 <path d="M740 325 H790" marker-end="url(#arrow-red)" />
             </g>
 
-            <!-- Look up the playbook to the Agent (exercise 6) -->
-            <g data-ex="6" class="edge flow exercise-edge">
+            <!-- Look up the playbook to the Agent (exercise 7) -->
+            <g data-ex="7" class="edge flow exercise-edge">
                 <path d="M900 325 H950" marker-end="url(#arrow-red)" />
             </g>
 
-            <!-- Match the intent to the refusal: off-topic (exercise 7) -->
-            <g data-ex="7" class="edge flow exercise-edge">
+            <!-- Match the intent to the refusal: off-topic (exercise 6) -->
+            <g data-ex="6" class="edge flow exercise-edge">
                 <path d="M385 365 V402" marker-end="url(#arrow-red)" />
             </g>
-            <text data-ex="7" class="label small" x="393" y="389" text-anchor="start">off-topic</text>
+            <text data-ex="6" class="label small" x="393" y="389" text-anchor="start">off-topic</text>
 
-            <!-- Answer from the FAQ to the answer: a hit (exercise 6) -->
-            <g data-ex="6" class="edge flow exercise-edge">
+            <!-- Answer from the FAQ to the answer: a hit (exercise 7) -->
+            <g data-ex="7" class="edge flow exercise-edge">
                 <path d="M545 365 V402" marker-end="url(#arrow-red)" />
             </g>
-            <text data-ex="6" class="label small" x="553" y="389" text-anchor="start">hit</text>
+            <text data-ex="7" class="label small" x="553" y="389" text-anchor="start">hit</text>
 
             <!-- Agent and the user-defined tools -->
             <g class="edge flow">
@@ -654,18 +654,18 @@
 
             <!-- Down to the services: each step to the service under it -->
 
-            <!-- Match the intent and the Intent Router (exercise 7) -->
-            <g data-ex="7" class="edge flow exercise-edge">
+            <!-- Match the intent and the Intent Router (exercise 6) -->
+            <g data-ex="6" class="edge flow exercise-edge">
                 <path d="M340 365 V740" marker-end="url(#arrow-red)" />
             </g>
 
-            <!-- Answer from the FAQ and Agent Playbooks: discover the FAQ (exercise 6) -->
-            <g data-ex="6" class="edge flow exercise-edge">
+            <!-- Answer from the FAQ and Agent Playbooks: discover the FAQ (exercise 7) -->
+            <g data-ex="7" class="edge flow exercise-edge">
                 <path d="M500 740 V365" marker-end="url(#arrow-red)" />
             </g>
 
-            <!-- Look up the playbook and Agent Playbooks: read the skill (exercise 6) -->
-            <g data-ex="6" class="edge flow exercise-edge">
+            <!-- Look up the playbook and Agent Playbooks: read the skill (exercise 7) -->
+            <g data-ex="7" class="edge flow exercise-edge">
                 <path d="M580 740 V485 H677 q8 -9 16 0 H765 V345 H790" marker-end="url(#arrow-red)" />
             </g>
 
@@ -673,9 +673,9 @@
             <g data-ex="4" class="edge flow exercise-edge">
                 <path d="M685 750 V365" marker-end="url(#arrow-red)" />
             </g>
-            <text data-ex="6" class="label" x="492" y="556" text-anchor="end">discover</text>
-            <text data-ex="6" class="label" x="492" y="568" text-anchor="end">FAQ</text>
-            <text data-ex="6" class="label" x="588" y="590" text-anchor="start">read skill</text>
+            <text data-ex="7" class="label" x="492" y="556" text-anchor="end">discover</text>
+            <text data-ex="7" class="label" x="492" y="568" text-anchor="end">FAQ</text>
+            <text data-ex="7" class="label" x="588" y="590" text-anchor="start">read skill</text>
 
             <!-- Memory tool and Long-term memory: save (exercise 3) -->
             <g data-ex="3" class="edge flow exercise-edge">
@@ -718,13 +718,13 @@
                 <path d="M190 835 V890" marker-start="url(#arrow)" marker-end="url(#arrow)" />
             </g>
 
-            <!-- Intent Router and Redis (exercise 7) -->
-            <g data-ex="7" class="edge flow">
+            <!-- Intent Router and Redis (exercise 6) -->
+            <g data-ex="6" class="edge flow">
                 <path d="M355 835 V890" marker-start="url(#arrow)" marker-end="url(#arrow)" />
             </g>
 
-            <!-- Agent Playbooks and Redis (exercise 6) -->
-            <g data-ex="6" class="edge flow">
+            <!-- Agent Playbooks and Redis (exercise 7) -->
+            <g data-ex="7" class="edge flow">
                 <path d="M530 835 V890" marker-start="url(#arrow)" marker-end="url(#arrow)" />
             </g>
 
@@ -886,12 +886,12 @@
             text: 'a) Initialize the Context Gateway and view the tools it generates. b) Approve only the product catalog tools, and expose them to the agent.',
         },
         6: {
-            title: 'Exercise 6 · Answer and act with Agent Playbooks',
-            text: 'a) Answer policy questions directly from approved FAQs. b) Load the approved Skills and supporting FAQs for comparisons and returns.',
+            title: 'Exercise 6 · Route requests with the Intent Router',
+            text: 'Match what the shopper wants before any model call. Refuse off-topic requests immediately, and route policy questions to their approved-answer path.',
         },
         7: {
-            title: 'Exercise 7 · Route requests with the Intent Router',
-            text: 'Match what the shopper wants before any model call. Refuse off-topic requests immediately, and route policy questions to their approved-answer path.',
+            title: 'Exercise 7 · Answer and act with Agent Playbooks',
+            text: 'a) Answer policy questions directly from approved FAQs. b) Load the approved Skills and supporting FAQs for comparisons and returns.',
         },
     };
     const LAST_STAGE = 7;

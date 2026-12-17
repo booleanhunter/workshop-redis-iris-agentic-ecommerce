@@ -8,9 +8,9 @@
 # A step that is not written yet says "Not implemented yet" and changes nothing, so the turn carries on without it.
 #
 # - **Exercise 4B (solved):** `recall_memories`, which runs before the assistant.
-# - **Exercise 7:** `match_intent`, which routes the message before any model call.
-# - **Exercise 6A:** `answer_policy`, which returns an approved FAQ answer.
-# - **Exercise 6B:** `look_up_playbook`, which loads approved task instructions.
+# - **Exercise 6:** `match_intent`, which routes the message before any model call.
+# - **Exercise 7A:** `answer_policy`, which returns an approved FAQ answer.
+# - **Exercise 7B:** `look_up_playbook`, which loads approved task instructions.
 
 
 # %%
@@ -65,7 +65,7 @@ def comparison_skill_key(state: AgentState) -> str:
 
 
 # %% [markdown]
-# ## Exercise 7: route the message with the Intent Router
+# ## Exercise 6: route the message with the Intent Router
 #
 # **What to do:** match the shopper's message with `await intent_router.amatch(..., limit=1)`, and return the best match's name as
 # `intent` and its target reference as `route`.
@@ -89,10 +89,10 @@ async def match_intent(state: AgentState):
 
     get_stream_writer()({"summary": "Not implemented yet", "info": ""})
 
-    # TODO start (Exercise 7): match the message, return its intent and target route, and handle `refuse`.
+    # TODO start (Exercise 6): match the message, return the intent, and refuse `off_topic`.
     return {}
 
-    # TODO end (Exercise 7)
+    # TODO end (Exercise 6)
 
 
 # %% [markdown]
@@ -128,7 +128,7 @@ async def match_intent(state: AgentState):
 
 
 # %% [markdown]
-# ## Exercise 6A: answer policy questions from approved FAQs
+# ## Exercise 7A: answer policy questions from approved FAQs
 #
 # **What to do:** discover published content with `await agent_playbooks.adiscover(...)`, take `discovery.best_faq`, and return its
 # approved answer.
@@ -149,10 +149,10 @@ async def answer_policy(state: AgentState):
 
     get_stream_writer()({"summary": "Not implemented yet", "info": ""})
 
-    # TODO start (Exercise 6A): discover the best FAQ and return its approved answer.
+    # TODO start (Exercise 7A): discover the best FAQ and return its approved answer.
     return {}
 
-    # TODO end (Exercise 6A)
+    # TODO end (Exercise 7A)
 
 
 # %% [markdown]
@@ -233,7 +233,7 @@ async def recall_memories(state: AgentState):
 
 
 # %% [markdown]
-# ## Exercise 6B: load approved procedures for comparisons and returns
+# ## Exercise 7B: load approved procedures for comparisons and returns
 #
 # **What to do:** choose the approved entries for the matched intent, discover them with `agent_playbooks.adiscover`, and return their
 # text as `playbook`.
@@ -256,10 +256,10 @@ async def look_up_playbook(state: AgentState):
 
     get_stream_writer()({"summary": "Not implemented yet", "info": ""})
 
-    # TODO start (Exercise 6B): discover the entries for this intent, load each Skill, and return the prompt blocks.
+    # TODO start (Exercise 7B): discover the entries for this intent, load each Skill, and return the prompt blocks.
     return {}
 
-    # TODO end (Exercise 6B)
+    # TODO end (Exercise 7B)
 
 
 # %% [markdown]

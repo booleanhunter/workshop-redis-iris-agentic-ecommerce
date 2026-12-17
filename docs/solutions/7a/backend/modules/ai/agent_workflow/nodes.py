@@ -8,9 +8,9 @@
 # A step that is not written yet says "Not implemented yet" and changes nothing, so the turn carries on without it.
 #
 # - **Exercise 4B (solved):** `recall_memories`, which runs before the assistant.
-# - **Exercise 7 (solved):** `match_intent`, which routes the message before any model call.
-# - **Exercise 6A (solved):** `answer_policy`, which returns an approved FAQ answer.
-# - **Exercise 6B (solved):** `look_up_playbook`, which loads approved task instructions.
+# - **Exercise 6 (solved):** `match_intent`, which routes the message before any model call.
+# - **Exercise 7A (solved):** `answer_policy`, which returns an approved FAQ answer.
+# - **Exercise 7B:** `look_up_playbook`, which loads approved task instructions.
 
 
 # %%
@@ -65,7 +65,7 @@ def comparison_skill_key(state: AgentState) -> str:
 
 
 # %% [markdown]
-# ## Exercise 7 (solved): route the message with the Intent Router
+# ## Exercise 6 (solved): route the message with the Intent Router
 #
 # **What to do:** match the shopper's message with `await intent_router.amatch(..., limit=1)`, and return the best match's name as
 # `intent` and its target reference as `route`.
@@ -142,7 +142,7 @@ async def match_intent(state: AgentState):
 
 
 # %% [markdown]
-# ## Exercise 6A (solved): answer policy questions from approved FAQs
+# ## Exercise 7A (solved): answer policy questions from approved FAQs
 #
 # **What to do:** discover published content with `await agent_playbooks.adiscover(...)`, take `discovery.best_faq`, and return its
 # approved answer.
@@ -253,7 +253,7 @@ async def recall_memories(state: AgentState):
 
 
 # %% [markdown]
-# ## Exercise 6B (solved): load approved procedures for comparisons and returns
+# ## Exercise 7B: load approved procedures for comparisons and returns
 #
 # **What to do:** choose the approved entries for the matched intent, discover them with `agent_playbooks.adiscover`, and return their
 # text as `playbook`.
@@ -274,28 +274,13 @@ async def look_up_playbook(state: AgentState):
     return, or the compare Skill for a comparison. It is put in the prompt. For other requests there is nothing to fetch.
     """
 
-    if state["intent"] == "compare_products":
-        pinned = [comparison_skill_key(state)]
-    elif state["intent"] == "start_return":
-        pinned = ["returns-handling", "returns-policy", "refund-timing"]
-    else:
-        pinned = []
-    if not pinned:
-        get_stream_writer()({"summary": "No playbook needed", "info": "This intent has no approved procedure"})
-        return {}
+    get_stream_writer()({"summary": "Not implemented yet", "info": ""})
 
-    try:
-        discovery = await agent_playbooks.adiscover(state["message"], limit=5, pin=pinned)
-        approved = discovery.pinned
-        blocks = [entry.as_prompt() for entry in approved if entry.entry_type == "faq"]
-        skills = await asyncio.gather(*(agent_playbooks.askill(entry) for entry in approved if entry.entry_type == "skill"))
-        blocks.extend(skill.as_prompt() for skill in skills)
-    except Exception:
-        get_stream_writer()({"summary": "Playbook lookup unavailable", "info": "The assistant will continue without it"})
-        return {}
+    # TODO start (Exercise 7B): discover the entries for this intent, load each Skill, and return the prompt blocks.
+    return {}
 
-    get_stream_writer()({"summary": f"Loaded {plural(len(blocks), 'playbook entry')}", "info": " · ".join(pinned)})
-    return {"playbook": "\n\n".join(blocks)}
+    # TODO end (Exercise 7B)
+
 
 # %% [markdown]
 # <details>

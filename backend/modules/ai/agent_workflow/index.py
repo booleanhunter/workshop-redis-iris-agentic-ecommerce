@@ -11,6 +11,7 @@
 import time
 
 from langchain_core.messages import AIMessage, HumanMessage
+from redis_iris import lens
 
 from backend.modules.ai.agent_memory.session_memory import Conversation, Message, find_conversation_by_session_id, save_message
 from backend.modules.ai.agent_workflow.nodes import tools
@@ -121,46 +122,52 @@ async def run_turn(user_id: str, session_id: str, message: str, send: Send, inte
     `send` as it happens (see stream_events.py), then save what was said. The last event is "done".
     """
 
-    usage_handler = UsageCallbackHandler()
-    started = time.perf_counter()
+    with lens.turn(session_id, user_id=user_id) as trace:
+        try:
+            usage_handler = UsageCallbackHandler()
+            started = time.perf_counter()
 
-    # TODO start (Exercise 2B): load the conversation of this session with `find_conversation_by_session_id`.
-    # Until you write this, the assistant knows nothing of it.
+            # TODO start (Exercise 2B): load the conversation of this session with `find_conversation_by_session_id`.
+            # Until you write this, the assistant knows nothing of it.
 
-    conversation: Conversation = {"messages": [], "summary": None}
+            conversation: Conversation = {"messages": [], "summary": None}
 
-    # TODO end (Exercise 2B)
+            # TODO end (Exercise 2B)
 
-    history = history_for_prompt(conversation)
+            history = history_for_prompt(conversation)
 
-    stream = graph.astream(
-        {
-            "user_id": user_id,
-            "session_id": session_id,
-            "message": message,
-            "messages": [*history, HumanMessage(message)],
-            "conversation_summary": conversation["summary"],
-            "intent": intent,
-            "route": "shopping_agent" if intent == "compare_products" else None,
-            "is_answered": False,
-            "playbook": None,
-            "long_term_memories": [],
-        },
-        # `configurable` is how the tools learn who is asking. The handler adds up the tokens of every model call.
-        {"configurable": {"user_id": user_id, "session_id": session_id}, "recursion_limit": 12, "callbacks": [usage_handler]},
-        stream_mode=STREAM_MODES,
-        version="v2",
-    )
-    final_state = await read_run(stream, send)
+            stream = graph.astream(
+                {
+                    "user_id": user_id,
+                    "session_id": session_id,
+                    "message": message,
+                    "messages": [*history, HumanMessage(message)],
+                    "conversation_summary": conversation["summary"],
+                    "intent": intent,
+                    "route": "shopping_agent" if intent == "compare_products" else None,
+                    "is_answered": False,
+                    "playbook": None,
+                    "long_term_memories": [],
+                },
+                # `configurable` is how the tools learn who is asking. The handler adds up the tokens of every model call.
+                {"configurable": {"user_id": user_id, "session_id": session_id}, "recursion_limit": 12, "callbacks": [usage_handler]},
+                stream_mode=STREAM_MODES,
+                version="v2",
+            )
+            final_state = await read_run(stream, send)
 
-    # The last message of the finished run is the reply
-    reply = final_state["messages"][-1].text
+            # The last message of the finished run is the reply
+            reply = final_state["messages"][-1].text
 
-    # TODO start (Exercise 2B): save this turn with `save_turn`: the shopper's message, then the reply. Only if there is a reply.
-    # Until you write this, nothing is saved.
-    # TODO end (Exercise 2B)
+            # TODO start (Exercise 2B): save this turn with `save_turn`: the shopper's message, then the reply. Only if there is a reply.
+            # Until you write this, nothing is saved.
+            # TODO end (Exercise 2B)
 
-    send({"event": "done", "data": {"seconds": round(time.perf_counter() - started, 1), **usage_handler.usage}})
+            send({"event": "done", "data": {"seconds": round(time.perf_counter() - started, 1), **usage_handler.usage}})
+            trace.set_outcome("completed")
+        except Exception:
+            trace.set_outcome("failed")
+            raise
 
 
 # %% [markdown]

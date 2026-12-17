@@ -4,8 +4,8 @@ Copy the finished code of a step over your files.
 
     ./solve 2a     one step
     ./solve 2      a whole exercise (2a, then 2b)
-    ./solve 6      Agent Playbooks (6a, then 6b)
-    ./solve 7      Intent Router
+    ./solve 6      Intent Router
+    ./solve 7      Agent Playbooks (7a, then 7b)
     ./solve all    every step, in order
 
 Your own version of each file is saved first, in .solve-backup/. A solution includes what the earlier steps in the same

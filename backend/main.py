@@ -8,6 +8,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from redis_iris import lens
 
 from backend.lib.redis_client import redis_client
 from backend.modules.ai.agent_workflow.index import start_agent
@@ -22,8 +23,12 @@ FRONTEND_DIRECTORY = Path(__file__).parent.parent / "frontend"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    await start_agent()
-    yield
+    lens.init()
+    try:
+        await start_agent()
+        yield
+    finally:
+        lens.shutdown(timeout_millis=5_000)
 
 
 app = FastAPI(title="Workshop: Redis Iris e-commerce", lifespan=lifespan)
