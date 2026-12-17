@@ -71,6 +71,23 @@ SECONDS_TO_WAIT_FOR_A_SERVICE_TO_APPEAR = 60
 SECONDS_BETWEEN_PROGRESS_LINES = 30
 
 TOTAL_STEPS = 5
+
+# The settings of the four services. This script creates the services and writes these into .env,
+# so whatever .env says about them before the run (such as the placeholders from .env.example) is ignored.
+SERVICE_SETTINGS = [
+    "IRIS_AGENT_MEMORY_URL",
+    "IRIS_AGENT_MEMORY_STORE_ID",
+    "IRIS_AGENT_MEMORY_API_KEY",
+    "IRIS_AGENT_PLAYBOOKS_URL",
+    "IRIS_AGENT_PLAYBOOKS_PLAYBOOK_ID",
+    "IRIS_AGENT_PLAYBOOKS_API_KEY",
+    "IRIS_INTENT_ROUTER_URL",
+    "IRIS_INTENT_ROUTER_ID",
+    "IRIS_INTENT_ROUTER_API_KEY",
+    "IRIS_CONTEXT_GATEWAY_URL",
+    "IRIS_CONTEXT_GATEWAY_ID",
+    "IRIS_CONTEXT_GATEWAY_API_KEY",
+]
 # A value longer than this is shortened when a command is printed, so the log stays readable. The command itself is not changed.
 LONGEST_VALUE_TO_PRINT = 60
 
@@ -469,10 +486,22 @@ def set_up_context_gateway(name: str, database_id: str, dry_run: bool, cloud_env
     )
 
 
+def forget_service_settings() -> None:
+    """Remove the settings of the four services from the environment of this script, and so from the iris commands it runs.
+
+    The iris command trusts any value it finds there. A fresh .env still has the placeholders from .env.example,
+    and they would be used as if they were real. The .env file itself is not changed here: the iris commands write it.
+    """
+
+    for name in SERVICE_SETTINGS:
+        os.environ.pop(name, None)
+
+
 def main() -> None:
     """Run the steps in order."""
 
     load_dotenv(ENV_FILE)
+    forget_service_settings()
     arguments = read_arguments()
 
     account_key = os.environ.get("REDIS_API_ACCOUNT_KEY")
