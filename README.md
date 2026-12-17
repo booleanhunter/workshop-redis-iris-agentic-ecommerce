@@ -38,6 +38,9 @@ Pick **one** of these two ways to run the workshop. Each step below shows the co
 - macOS and Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
 - Windows (PowerShell): `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
 
+> [!IMPORTANT]
+> Already have uv? Make sure it is recent: it must be version 0.13.9 or newer to find Python 3.15. Check with `uv --version`, and update with `uv self update` (or `brew upgrade uv` if you installed it with Homebrew).
+
 Then install the packages once:
 
 ```bash
@@ -121,7 +124,10 @@ It tests OpenAI, your Redis database and each Iris service, and says what is mis
 
 The shop needs its products and its shoppers before it can start. Run these two in order. Each one prints what it did, and each is safe to run again.
 
-The other seeds are run later, inside the exercises that need them. Short of time? You can [seed everything at once](docs/scripts.md#seed-everything-at-once). All the scripts are described in [docs/scripts.md](docs/scripts.md).
+The other seeds are run later, inside the exercises that need them. All the scripts are described in [docs/scripts.md](docs/scripts.md).
+
+> [!TIP]
+> Short of time? You can [seed everything at once](docs/scripts.md#seed-everything-at-once).
 
 ### 1. The products
 
@@ -137,17 +143,7 @@ docker compose run --rm app python scripts/seed_products.py
 
 This reads the dataset in `data/dataset/products` and turns every product into a vector with OpenAI, so it is slow. It needs a real `OPENAI_API_KEY` and `REDIS_URL`.
 
-**On the free plan?** Load only some of the products, not more than 400:
-
-```bash
-uv run python scripts/seed_products.py --limit 370
-```
-
-With Docker:
-
-```bash
-docker compose run --rm app python scripts/seed_products.py --limit 370
-```
+**Note:** The free 30 MB plan is not enough for this workshop. The products, the shoppers and the data of the Iris services together need more space, so create the database on a paid Essentials plan.
 
 ### 2. The shoppers and their orders
 
@@ -165,7 +161,9 @@ This gives you three shoppers, each with an empty cart and one or two past order
 
 ## Run the application
 
-### Start the app (with Docker)
+You can start the app using one of the following ways:
+
+### Option 1: Start the app with Docker
 
 ```bash
 docker compose up --build
@@ -173,7 +171,7 @@ docker compose up --build
 
 This also starts JupyterLab, at http://localhost:8888.
 
-### Start the app (with uv, on your machine)
+### Option 2: Start the app (with uv, on your machine)
 
 ```bash
 uv run uvicorn backend.main:app --port 3000 --reload      # restarts when you save a file
@@ -181,7 +179,9 @@ uv run uvicorn backend.main:app --port 3000 --reload      # restarts when you sa
 
 ### Open it
 
-Open http://localhost:3000?user=ashwin to go straight into the shop as a shopper. The name after `user=` is the shopper's ID. Without it, the page asks you to type a name or pick one of the three seeded shoppers, and then adds `?user=` to the address. Use the **Developer mode** switch at the top to see how long each search took, which Redis command it used, and the scores of each product.
+Open http://localhost:3000?user=ashwin to go straight into the shop as a shopper. The name after `user=` is the shopper's ID. Without it, the page asks you to type a name or pick one of the three seeded shoppers, and then adds `?user=` to the address. 
+
+Use the **Developer mode** switch at the top to see how long each search took, which Redis command it used, and the scores of each product.
 
 ### See the finished app (optional)
 
@@ -205,14 +205,18 @@ To see how the pieces fit together, and which ones each exercise adds, open the 
 
 ### How to work on the files
 
-**In your own editor.** Open the files from the tables, edit them and save. The running app only sees what you save, and `--reload` restarts it when you do.
+**Option #1: In your own editor.** Open the files from the tables, edit them and save. The running app only sees what you save, and `--reload` restarts it when you do.
 
-**Or run them as notebooks in JupyterLab (optional).** The exercise files can be run cell by cell, so you can try a step on its own before the app uses it. Register the kernel once (Docker already has it; with Docker, JupyterLab is already running at http://localhost:8888, so skip these two commands), then start JupyterLab:
+**Option #2: Run them as notebooks in JupyterLab (optional).** 
+
+Start JupyterLab with `uv` (skip this if you have done `docker compose up --build` ):
 
 ```bash
 uv run python -m ipykernel install --sys-prefix --name workshop-redis-iris-agentic-ecommerce --display-name "Agentic e-commerce with Redis Iris" --env PYTHONPATH "$(pwd)"
 uv run jupyter lab
 ```
+
+The exercise files can be run cell by cell, so you can try a step on its own before the app uses it.
 
 Right-click an exercise file and choose **Open With → Notebook**. When it asks for a kernel, choose **Agentic e-commerce with Redis Iris**: it is the one with this project's packages, so a cell that says a module is missing is on another kernel.
 
@@ -244,10 +248,12 @@ Right-click an exercise file and choose **Open With → Notebook**. When it asks
 
 Where to write: look for `# TODO` in the files.
 
-Stuck? You have two ways to get the solution:
-
-- **Copy it from the file.** Under each step there is a collapsed **Show solution** block with the finished code. Open it and copy what you need. It shows when you open the file as a notebook in JupyterLab, or in VS Code's notebook view.
-- **Run `./solve`.** Each step gives a `./solve` command. It saves your version of the files in `.solve-backup/`, then copies the finished code over them. A solution includes what the earlier steps in the same file did, so run them in order if you skip one. `./solve all` runs every step. On Windows, run it as `python solve 2a`. With Docker, run it as `docker compose run --rm app ./solve 2a`.
+> [!TIP]
+> Stuck? You have two ways to get the solution:
+>
+> - **Copy it from the file.** Under each step there is a collapsed **Show solution** block with the finished code. Open it and copy what you need. It shows when you open the file as a notebook in JupyterLab, or in VS Code's notebook view.
+> - **Run `./solve {exercise number}`.** Each step gives a `./solve` command. It saves your version of the files in `.solve-backup/`, then copies the finished code over them. A solution includes what the earlier steps in the same file did, so run them in order if you skip one. `./solve all` runs every step. 
+On Windows, run it as `python solve 2a`. With Docker, run it as `docker compose run --rm app ./solve 2a`.
 
 #### Exercise 1: See what no memory looks like
 
