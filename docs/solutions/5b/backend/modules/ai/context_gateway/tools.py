@@ -76,9 +76,10 @@ if __name__ == "__main__":
 # %% [markdown]
 # ## Prepare the tools for the model (optional)
 #
-# The Gateway makes the description and the schema of each tool from the data model, and they are not always enough for a model. Before
-# the model sees the tools, you can adjust this metadata: for example, add a rule to a description, or the values a field accepts. The
-# functions that do it are in `tool_meta_helpers.py`. You do not have to change anything to do the exercise.
+# The Gateway makes each tool from the data model, so that any agent can use it. Your assistant has its own data and its own questions,
+# and a model uses a tool better when it is told a little about them. Before the model sees the tools, you can add that guidance: for
+# example, a rule in a description, or the values a field accepts. The functions that do it are in `tool_meta_helpers.py`. You do not
+# have to change anything to do the exercise.
 
 
 # %%
