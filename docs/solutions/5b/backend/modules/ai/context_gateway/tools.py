@@ -25,6 +25,7 @@ from redis_iris.context_gateway import ContextGatewaySettings
 from redis_iris.integrations.langgraph import gateway_tools
 
 from backend.config import config
+from backend.modules.ai.context_gateway.tool_meta_helpers import adjust_tool_metadata
 from backend.modules.ai.context_gateway.tool_table import show_tools
 
 logger = logging.getLogger(__name__)
@@ -73,6 +74,25 @@ if __name__ == "__main__":
 
 
 # %% [markdown]
+# ## Prepare the tools for the model (optional)
+#
+# The Gateway makes the description and the schema of each tool from the data model, and they are not always enough for a model. Before
+# the model sees the tools, you can adjust this metadata: for example, add a rule to a description, or the values a field accepts. The
+# functions that do it are in `tool_meta_helpers.py`. You do not have to change anything to do the exercise.
+
+
+# %%
+def prepare_tools_for_model(tools: list) -> list:
+    """
+    Adjust the metadata of the tools (their descriptions and schemas) before the model sees them.
+
+    This is optional. Edit `tool_meta_helpers.py` if the model uses a tool in the wrong way and you want to tell it how, in words.
+    """
+
+    return adjust_tool_metadata(tools)
+
+
+# %% [markdown]
 # ## Exercise 5B (solved): expose the approved tools to the agent
 #
 # **What to do:** choose which of the Gateway's tools the assistant may use, and give them to it. Only the four that read the product
@@ -97,6 +117,8 @@ def fetch_product_catalog_tools() -> list:
     The search tool is left out: its search is by words only, and the assistant has its own, which also searches by meaning.
 
     If the Gateway cannot be reached, the assistant carries on with its own tools.
+
+    The tools are then adjusted for the model by `prepare_tools_for_model`.
     """
 
     product_catalog_tools = ["shop__filter_product", "shop__get_product_by_id", "shop__summarize_product", "shop__count_product"]
@@ -107,15 +129,4 @@ def fetch_product_catalog_tools() -> list:
         logger.exception("Could not fetch the product catalog tools from the Context Gateway")
         return []
 
-    # OpenAI does not accept `allOf` at the top of a tool's schema, and shop__count_product has one (a rule about when `field` is
-    # needed). We take it out of our copy: the Gateway still checks the rule when the tool is called. Taking it out also hides the
-    # rule from the model, which then sends `field` with `count` and is refused. So we tell the model the rule in words.
-    for tool in tools:
-        tool.args_schema.pop("allOf", None)
-        if tool.name == "shop__count_product":
-            tool.description += (
-                "\n\nRules for the arguments: with function 'count', never send 'field'. To count products for each brand, "
-                "category and so on, use function 'count' with 'group_by' set to that name. "
-                "With function 'count_distinct', 'field' is required."
-            )
-    return tools
+    return prepare_tools_for_model(tools)
