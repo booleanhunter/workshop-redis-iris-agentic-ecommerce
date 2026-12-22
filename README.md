@@ -252,8 +252,7 @@ Where to write: look for `# TODO` in the files.
 > Stuck? You have two ways to get the solution:
 >
 > - **Copy it from the file.** Under each step there is a collapsed **Show solution** block with the finished code. Open it and copy what you need. It shows when you open the file as a notebook in JupyterLab, or in VS Code's notebook view.
-> - **Run `./solve {exercise number}`.** Each step gives a `./solve` command. It saves your version of the files in `.solve-backup/`, then copies the finished code over them. A solution includes what the earlier steps in the same file did, so run them in order if you skip one. `./solve all` runs every step. 
-On Windows, run it as `python solve 2a`. With Docker, run it as `docker compose run --rm app ./solve 2a`.
+> - **Run `./solve {exercise number}`.** Each step gives a `./solve` command. It saves your version of the files in `.solve-backup/`, then copies the finished code over them. A solution includes what the earlier steps in the same file did, so run them in order if you skip one. `./solve all` runs every step. On Windows, run it as `python solve 2a`. With Docker, run it as `docker compose run --rm app ./solve 2a`.
 
 #### Exercise 1: See what no memory looks like
 
@@ -265,27 +264,28 @@ Nothing to write. Run the app, sign in as `ashwin` and open the assistant. Say "
 
 Make the assistant remember the conversation so far.
 
-1. **Step A.** Read the session back from Redis Agent Memory, and add each message to it.
+**Step A.** Write two functions. One saves a message to the session in Redis Agent Memory, whether it's from the shopper, or the response from the assistant. The other fetches the conversation for that session: the earlier messages from both the shopper and the assistant, in order, plus a summary of the older ones.
 
-   File: [`agent_memory/session_memory.py`](backend/modules/ai/agent_memory/session_memory.py)
+<table>
+  <tr><th align="left">Relevant files</th><td><a href="backend/modules/ai/agent_memory/session_memory.py"><code>agent_memory/session_memory.py</code></a></td></tr>
+  <tr><th align="left">Apply the solution</th><td><code>./solve 2a</code></td></tr>
+  <tr><th align="left">Apply the solution (Docker)</th><td><code>docker compose run --rm app ./solve 2a</code></td></tr>
+</table>
 
-   Skip ahead with the solution:
+**Step B.** Load the conversation before the assistant runs, and save the turn after it. Ask "which shoes did you just show me?" to try it. Then change how many of the latest messages the model gets (`MAX_MESSAGES_IN_PROMPT`), and watch what it forgets.
 
-   - `./solve 2a`
-   - With Docker: `docker compose run --rm app ./solve 2a`
-2. **Step B.** Load the conversation before the assistant runs, and save the turn after it. Give the model the latest messages, so it sees what was said. Ask "which shoes did you just show me?" to try it. Then change how many of the latest messages the model gets, and watch what it forgets.
+<table>
+  <tr><th align="left">Relevant files</th><td><a href="backend/modules/ai/agent_workflow/index.py"><code>agent_workflow/index.py</code></a></td></tr>
+  <tr><th align="left">Apply the solution</th><td><code>./solve 2b</code></td></tr>
+  <tr><th align="left">Apply the solution (Docker)</th><td><code>docker compose run --rm app ./solve 2b</code></td></tr>
+</table>
 
-   File: [`agent_workflow/index.py`](backend/modules/ai/agent_workflow/index.py)
+Apply all steps in this exercise:
 
-   Skip ahead with the solution:
-
-   - `./solve 2b`
-   - With Docker: `docker compose run --rm app ./solve 2b`
-
-Full solution:
-
-- `./solve 2`
-- With Docker: `docker compose run --rm app ./solve 2`
+<table>
+  <tr><th align="left">On local</th><td><code>./solve 2</code></td></tr>
+  <tr><th align="left">With Docker</th><td><code>docker compose run --rm app ./solve 2</code></td></tr>
+</table>
 
 ---
 
@@ -305,27 +305,28 @@ With Docker:
 docker compose run --rm app python scripts/seed_agent_memory.py
 ```
 
-1. **Step A.** Write a function to save a user preference to long-term memory.
+**Step A.** Write a function to save a user preference to long-term memory.
 
-   File: [`agent_memory/long_term_memory.py`](backend/modules/ai/agent_memory/long_term_memory.py)
+<table>
+  <tr><th align="left">Relevant files</th><td><a href="backend/modules/ai/agent_memory/long_term_memory.py"><code>agent_memory/long_term_memory.py</code></a></td></tr>
+  <tr><th align="left">Apply the solution</th><td><code>./solve 3a</code></td></tr>
+  <tr><th align="left">Apply the solution (Docker)</th><td><code>docker compose run --rm app ./solve 3a</code></td></tr>
+</table>
 
-   Skip ahead with the solution:
+**Step B.** Expose that function as a tool, and provide it to the assistant by adding it to the `memory_tools` list at the bottom of its file. Say "I wear size M in tops", then check the new memory in the Agent Memory console in Redis Cloud.
 
-   - `./solve 3a`
-   - With Docker: `docker compose run --rm app ./solve 3a`
-2. **Step B.** Expose that function as a tool, and provide it to the assistant by adding it to the `memory_tools` list at the bottom of its file. Say "I wear size M in tops", then check the new memory in the Agent Memory console in Redis Cloud.
+<table>
+  <tr><th align="left">Relevant files</th><td><a href="backend/modules/ai/agent_workflow/tools/memory_tools.py"><code>tools/memory_tools.py</code></a></td></tr>
+  <tr><th align="left">Apply the solution</th><td><code>./solve 3b</code></td></tr>
+  <tr><th align="left">Apply the solution (Docker)</th><td><code>docker compose run --rm app ./solve 3b</code></td></tr>
+</table>
 
-   File: [`tools/memory_tools.py`](backend/modules/ai/agent_workflow/tools/memory_tools.py)
+Apply all steps in this exercise:
 
-   Skip ahead with the solution:
-
-   - `./solve 3b`
-   - With Docker: `docker compose run --rm app ./solve 3b`
-
-Full solution:
-
-- `./solve 3`
-- With Docker: `docker compose run --rm app ./solve 3`
+<table>
+  <tr><th align="left">On local</th><td><code>./solve 3</code></td></tr>
+  <tr><th align="left">With Docker</th><td><code>docker compose run --rm app ./solve 3</code></td></tr>
+</table>
 
 ---
 
@@ -333,27 +334,28 @@ Full solution:
 
 Instead of waiting for the model to ask, look up what we know about the shopper before the model runs, so it has their sizes and brands from the first word.
 
-1. **Step A.** Write a function to search a shopper's long-term memories by meaning. It looks only at this shopper's memories, and can look at one memory type only.
+**Step A.** Write a function to search a shopper's long-term memories by meaning. It looks only at this shopper's memories, and can look at one memory type only.
 
-   File: [`agent_memory/long_term_memory.py`](backend/modules/ai/agent_memory/long_term_memory.py)
+<table>
+  <tr><th align="left">Relevant files</th><td><a href="backend/modules/ai/agent_memory/long_term_memory.py"><code>agent_memory/long_term_memory.py</code></a></td></tr>
+  <tr><th align="left">Apply the solution</th><td><code>./solve 4a</code></td></tr>
+  <tr><th align="left">Apply the solution (Docker)</th><td><code>docker compose run --rm app ./solve 4a</code></td></tr>
+</table>
 
-   Skip ahead with the solution:
+**Step B.** Use that function in `recall_memories` in `nodes.py`, so the memories are in the prompt before the assistant runs. It searches for what the shopper just said, and for their lasting preferences, at the same time. Sign in as `ashwin`, say "hey" and ask for running shoes, and see that the assistant already knows his sizes and brands. Then try signing in with your own name.
 
-   - `./solve 4a`
-   - With Docker: `docker compose run --rm app ./solve 4a`
-2. **Step B.** Use that function in `recall_memories` in `nodes.py`, so the memories are in the prompt before the assistant runs. It searches for what the shopper just said, and for their lasting preferences, at the same time. Sign in as `ashwin`, say "hey" and ask for running shoes, and see that the assistant already knows his sizes and brands. Then try signing in with your own name.
+<table>
+  <tr><th align="left">Relevant files</th><td><a href="backend/modules/ai/agent_workflow/nodes.py"><code>agent_workflow/nodes.py</code></a></td></tr>
+  <tr><th align="left">Apply the solution</th><td><code>./solve 4b</code></td></tr>
+  <tr><th align="left">Apply the solution (Docker)</th><td><code>docker compose run --rm app ./solve 4b</code></td></tr>
+</table>
 
-   File: [`agent_workflow/nodes.py`](backend/modules/ai/agent_workflow/nodes.py)
+Apply all steps in this exercise:
 
-   Skip ahead with the solution:
-
-   - `./solve 4b`
-   - With Docker: `docker compose run --rm app ./solve 4b`
-
-Full solution:
-
-- `./solve 4`
-- With Docker: `docker compose run --rm app ./solve 4`
+<table>
+  <tr><th align="left">On local</th><td><code>./solve 4</code></td></tr>
+  <tr><th align="left">With Docker</th><td><code>docker compose run --rm app ./solve 4</code></td></tr>
+</table>
 
 ---
 
@@ -361,34 +363,38 @@ Full solution:
 
 The Context Gateway builds tools from the shop's data model. You choose which of them the assistant can use.
 
-1. **Step A.** Initialize the Context Gateway and view the tools it generates. Write `print_gateway_tools`, then run the cell under it.
+**Step A.** Initialize the Context Gateway and view the tools it generates. Write `print_gateway_tools`, then run the cell under it.
 
-   File: [`context_gateway/tools.py`](backend/modules/ai/context_gateway/tools.py)
+From a terminal:
 
-   From a terminal:
+```bash
+uv run python -m backend.modules.ai.context_gateway.tools
+```
 
-   ```bash
-   uv run python -m backend.modules.ai.context_gateway.tools
-   ```
+With Docker:
 
-   With Docker:
+```bash
+docker compose run --rm app python -m backend.modules.ai.context_gateway.tools
+```
 
-   ```bash
-   docker compose run --rm app python -m backend.modules.ai.context_gateway.tools
-   ```
-2. **Step B.** Approve only the four product catalog tools, and expose them to the assistant: put their names in the `product_catalog_tools` list in `tools.py`. The app adds what it returns when it starts. Turn on **Developer mode**, ask "how many Nike products are there?", and look for the Context Gateway step.
+<table>
+  <tr><th align="left">Relevant files</th><td><a href="backend/modules/ai/context_gateway/tools.py"><code>context_gateway/tools.py</code></a></td></tr>
+</table>
 
-   File: [`context_gateway/tools.py`](backend/modules/ai/context_gateway/tools.py)
+**Step B.** Approve only the four product catalog tools, and expose them to the assistant: put their names in the `product_catalog_tools` list in `tools.py`. The app adds what it returns when it starts. Turn on **Developer mode**, ask "how many Nike products are there?", and look for the Context Gateway step.
 
-   Skip ahead with the solution:
+<table>
+  <tr><th align="left">Relevant files</th><td><a href="backend/modules/ai/context_gateway/tools.py"><code>context_gateway/tools.py</code></a></td></tr>
+  <tr><th align="left">Apply the solution</th><td><code>./solve 5b</code></td></tr>
+  <tr><th align="left">Apply the solution (Docker)</th><td><code>docker compose run --rm app ./solve 5b</code></td></tr>
+</table>
 
-   - `./solve 5b`
-   - With Docker: `docker compose run --rm app ./solve 5b`
+Apply all steps in this exercise:
 
-Full solution:
-
-- `./solve 5`
-- With Docker: `docker compose run --rm app ./solve 5`
+<table>
+  <tr><th align="left">On local</th><td><code>./solve 5</code></td></tr>
+  <tr><th align="left">With Docker</th><td><code>docker compose run --rm app ./solve 5</code></td></tr>
+</table>
 
 ---
 
@@ -413,12 +419,11 @@ Match the shopper's message in `match_intent`. Return the best intent and its ta
 refusal, approved policy answer, or shopping agent workflow. Try "show me running shoes", "what is your returns policy?", and "write me a poem about the
 weather" with **Developer mode** on.
 
-File: [`agent_workflow/nodes.py`](backend/modules/ai/agent_workflow/nodes.py)
-
-Skip ahead with the solution:
-
-- `./solve 6`
-- With Docker: `docker compose run --rm app ./solve 6`
+<table>
+  <tr><th align="left">Relevant files</th><td><a href="backend/modules/ai/agent_workflow/nodes.py"><code>agent_workflow/nodes.py</code></a></td></tr>
+  <tr><th align="left">Apply the solution</th><td><code>./solve 6</code></td></tr>
+  <tr><th align="left">Apply the solution (Docker)</th><td><code>docker compose run --rm app ./solve 6</code></td></tr>
+</table>
 
 ---
 
@@ -427,52 +432,52 @@ Skip ahead with the solution:
 Use content the shop owns and publishes separately from the application. FAQs are approved answers returned whole; Skills are
 approved procedures whose full instructions are loaded only when the task needs them.
 
-1. **Step A.** Publish the FAQs, then implement `answer_policy`. Discover the closest FAQ for a policy question and return its answer
-   exactly as published, ending the turn without a model call.
+**Step A.** Publish the FAQs, then implement `answer_policy`. Discover the closest FAQ for a policy question and return its answer
+exactly as published, ending the turn without a model call.
 
-   ```bash
-   uv run python scripts/seed_faqs.py
-   ```
+```bash
+uv run python scripts/seed_faqs.py
+```
 
-   With Docker:
+With Docker:
 
-   ```bash
-   docker compose run --rm app python scripts/seed_faqs.py
-   ```
+```bash
+docker compose run --rm app python scripts/seed_faqs.py
+```
 
-   File: [`agent_workflow/nodes.py`](backend/modules/ai/agent_workflow/nodes.py)
+<table>
+  <tr><th align="left">Relevant files</th><td><a href="backend/modules/ai/agent_workflow/nodes.py"><code>agent_workflow/nodes.py</code></a></td></tr>
+  <tr><th align="left">Apply the solution</th><td><code>./solve 7a</code></td></tr>
+  <tr><th align="left">Apply the solution (Docker)</th><td><code>docker compose run --rm app ./solve 7a</code></td></tr>
+</table>
 
-   Skip ahead with the solution:
+**Step B.** Publish the Skills, then implement `look_up_playbook`. For a comparison, choose and pin the category Skill (shoes,
+watches, topwear or bags), falling back to the general comparison Skill for mixed or unknown categories. For a return, pin its
+approved entries. Load every Skill in full and put the guidance in the model's prompt. Select two to four product cards with
+**Compare**, run the comparison, and try "I want to return my shoes" as a shopper with an order.
 
-   - `./solve 7a`
-   - With Docker: `docker compose run --rm app ./solve 7a`
+```bash
+uv run python scripts/seed_skills.py
+```
 
-2. **Step B.** Publish the Skills, then implement `look_up_playbook`. For a comparison, choose and pin the category Skill (shoes,
-   watches, topwear or bags), falling back to the general comparison Skill for mixed or unknown categories. For a return, pin its
-   approved entries. Load every Skill in full and put the guidance in the model's prompt. Select two to four product cards with
-   **Compare**, run the comparison, and try "I want to return my shoes" as a shopper with an order.
+With Docker:
 
-   ```bash
-   uv run python scripts/seed_skills.py
-   ```
+```bash
+docker compose run --rm app python scripts/seed_skills.py
+```
 
-   With Docker:
+<table>
+  <tr><th align="left">Relevant files</th><td><a href="backend/modules/ai/agent_workflow/nodes.py"><code>agent_workflow/nodes.py</code></a></td></tr>
+  <tr><th align="left">Apply the solution</th><td><code>./solve 7b</code></td></tr>
+  <tr><th align="left">Apply the solution (Docker)</th><td><code>docker compose run --rm app ./solve 7b</code></td></tr>
+</table>
 
-   ```bash
-   docker compose run --rm app python scripts/seed_skills.py
-   ```
+Apply all steps in this exercise:
 
-   File: [`agent_workflow/nodes.py`](backend/modules/ai/agent_workflow/nodes.py)
-
-   Skip ahead with the solution:
-
-   - `./solve 7b`
-   - With Docker: `docker compose run --rm app ./solve 7b`
-
-Full solution:
-
-- `./solve 7`
-- With Docker: `docker compose run --rm app ./solve 7`
+<table>
+  <tr><th align="left">On local</th><td><code>./solve 7</code></td></tr>
+  <tr><th align="left">With Docker</th><td><code>docker compose run --rm app ./solve 7</code></td></tr>
+</table>
 
 ## Resources
 
